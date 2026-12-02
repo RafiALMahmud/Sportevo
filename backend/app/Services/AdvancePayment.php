@@ -26,7 +26,7 @@ class AdvancePayment
 
     public static function snapshot(Turf $turf, float $price): array
     {
-        $required = $turf->advance_enabled && $price > 0;
+        $required = $turf->advance_enabled && $price >= 500;
         abort_if($required && (! $turf->payment_number || ! $turf->payment_provider), 422, 'This complex must set up its payment number before accepting advance-payment requests.');
 
         return [
@@ -42,7 +42,7 @@ class AdvancePayment
     {
         $price = round($price, 2);
 
-        return $price < 500 ? round($price / 2, 2) : min($price, round($configuredAmount, 2));
+        return $price < 500 ? 0 : min($price, round($configuredAmount, 2));
     }
 
     public static function chargeCommission(Booking $booking, ?int $actorId): void

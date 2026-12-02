@@ -19,7 +19,7 @@ import { Alert, Button, Card, Input } from '../components/ui'
 const REVIEWABLE = ['booked', 'completed']
 const advanceAmountFor = (price, configuredAmount) => {
   const total = Number(price || 0)
-  return total < 500 ? Math.round(total * 50) / 100 : Math.min(total, Number(configuredAmount || 0))
+  return total < 500 ? 0 : Math.min(total, Number(configuredAmount || 0))
 }
 
 export default function TurfDetail() {
@@ -162,7 +162,7 @@ export default function TurfDetail() {
           <span aria-hidden="true" className="text-emerald-800">·</span>
           <span>{t('Configured payment window')}: {t('{count} minutes', { count: turf.advance_window_minutes })}</span>
         </div>
-        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">{t('For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>
+        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">{t('For booking prices below ৳500, no advance is required. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>
       </div>}
       {!user && <p className="mt-3 text-sm text-zinc-400"><Link to="/login" className="text-emerald-400 underline">{t("Sign in as a customer")}</Link>{t(" to request a slot.")}</p>}
       {user && user.role !== 'user' && <p className="mt-3 text-sm text-zinc-400">{t("Booking requests require a customer account.")}</p>}
@@ -171,7 +171,7 @@ export default function TurfDetail() {
         <div className="text-sm font-semibold">{new Date(slot.start_time).toLocaleTimeString(locale, { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit' })} – {new Date(slot.end_time).toLocaleTimeString(locale, { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit' })}</div>
         {slotCrossesMidnight(slot) && <p className="text-xs text-zinc-400">{t('Ends next day')}</p>}{slot.is_peak && <p className="text-xs text-emerald-300">{t('Peak hours')}</p>}
         <p className="text-sm text-emerald-300">{money(slot.price ?? field?.price_per_slot)}</p><Badge status={slot.display_status || slot.status} />
-        {turf.advance_enabled && slot.status === 'available' && <p className="text-xs text-zinc-400">{t('Advance payment')}: {money(advanceAmountFor(slot.price ?? fieldRate(field), turf.advance_amount))}</p>}
+        {turf.advance_enabled && slot.status === 'available' && advanceAmountFor(slot.price ?? fieldRate(field), turf.advance_amount) > 0 && <p className="text-xs text-zinc-400">{t('Advance payment')}: {money(advanceAmountFor(slot.price ?? fieldRate(field), turf.advance_amount))}</p>}
         {user?.role === 'user' && slot.status === 'available' && slot.can_request !== false && <Button className="w-full !px-2 !py-1.5 text-xs" disabled={requesting || !user.phone} onClick={event => { guideTrigger.current = event.currentTarget; event.currentTarget.focus({ preventScroll: true }); requestSlot(slot) }}>{t('Request slot')}</Button>}
       </div>)}</div>
       {!slots.length && <p className="mt-5 text-center text-zinc-500">{t("No slots for this date")}</p>}</Card>

@@ -295,12 +295,15 @@ class AdvancePaymentTest extends TestCase
         $this->assertSame('100.00', $slot->fresh()->commission_amount);
     }
 
-    public function test_prices_below_500_use_half_price_advance_and_500_or_more_keep_the_configured_amount(): void
+    public function test_prices_below_500_do_not_require_advance_and_500_or_more_keep_the_configured_amount(): void
     {
         [, , , , $small] = $this->accepted(200);
-        $this->assertSame('100.00', $small->fresh()->advance_amount);
+        $this->assertFalse($small->fresh()->advance_required);
+        $this->assertSame('not_required', $small->fresh()->advance_status);
+        $this->assertSame('0.00', $small->fresh()->advance_amount);
         [, , , , $underThreshold] = $this->accepted(499);
-        $this->assertSame('249.50', $underThreshold->fresh()->advance_amount);
+        $this->assertFalse($underThreshold->fresh()->advance_required);
+        $this->assertSame('0.00', $underThreshold->fresh()->advance_amount);
         [, , , , $atThreshold] = $this->accepted(500);
         $this->assertSame('500.00', $atThreshold->fresh()->advance_amount);
         [, , , , $aboveThreshold] = $this->accepted(700);

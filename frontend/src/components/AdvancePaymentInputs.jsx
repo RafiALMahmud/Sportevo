@@ -20,6 +20,6 @@ export default function AdvancePaymentInputs({ form, onChange, disabled = false 
       <Input label={t('Advance amount (BDT)')} type="number" min="0.01" max="100000" step="0.01" required disabled={disabled} value={form.advance_amount} onChange={event => update('advance_amount', event.target.value)} />
       <Input label={t('Payment deadline (minutes)')} type="number" min="10" max="10080" step="1" required disabled={disabled} value={form.advance_window_minutes} onChange={event => update('advance_window_minutes', event.target.value)} />
     </div>
-    <p className="text-xs text-zinc-400">{t('For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. The default advance is ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days.')}</p>
+    <p className="text-xs text-zinc-400">{t('For booking prices below ৳500, no advance is required. At ৳500 or above, the configured advance applies, capped at the booking price. The default advance is ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days.')}</p>
   </div>
 }

@@ -179,7 +179,7 @@ class SlotPricingAndOvernightTest extends TestCase
         $this->assertNull($slot->fresh()->price);
     }
 
-    public function test_custom_price_is_used_for_customer_quote_advance_and_commission_and_is_immutable_after_request(): void
+    public function test_custom_price_is_used_for_customer_quote_and_commission_and_is_immutable_after_request(): void
     {
         [$owner, $turf, $field] = $this->facility();
         $turf->update(['advance_enabled' => true, 'advance_amount' => 500, 'advance_window_minutes' => 60, 'payment_provider' => 'bKash', 'payment_number' => '01712345678']);
@@ -188,12 +188,12 @@ class SlotPricingAndOvernightTest extends TestCase
         $url = '/api/turfs/'.$turf->id.'/slots/'.$slot->id.'/price';
         $this->patchJson($url, ['pricing_mode' => 'slot', 'rate' => 400])->assertOk();
         $this->actingAs($this->person())->postJson('/api/bookings', $this->requestSlot($slot) + ['price' => 1])->assertCreated()
-            ->assertJsonPath('booking.price', '400.00')->assertJsonPath('booking.advance_amount', '200.00');
+            ->assertJsonPath('booking.price', '400.00')->assertJsonPath('booking.advance_required', false)->assertJsonPath('booking.advance_amount', '0.00');
         $this->actingAs($owner)->patchJson($url, ['pricing_mode' => 'slot', 'rate' => 900])->assertConflict();
         $field->update(['price_per_hour' => 9000]);
-        $this->postJson('/api/bookings/'.$slot->id.'/accept')->assertOk();
+        $this->postJson('/api/bookings/'.$slot->id.'/accept')->assertOk()->assertJsonPath('booking.advance_required', false);
         $this->patchJson($url, ['use_field_price' => true])->assertConflict();
-        $this->postJson('/api/bookings/'.$slot->id.'/advance/confirm')->assertOk()->assertJsonPath('booking.commission_amount', '40.00');
+        $this->assertSame('40.00', $slot->fresh()->commission_amount);
         $this->assertSame('400.00', $slot->fresh()->price);
         $this->assertSame(40.0, $turf->walletBalance());
     }

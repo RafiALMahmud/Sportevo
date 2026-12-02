@@ -841,8 +841,8 @@ Arrange any refund of money already paid directly with the owner. Platform commi
 Configured advance|নির্ধারিত অগ্রিম
 Configured payment window|পেমেন্টের নির্ধারিত সময়সীমা
 Confirm payment received|টাকা পাওয়া নিশ্চিত করুন
-For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. The default advance is ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days.|৳৫০০-এর কম বুকিং মূল্যে অগ্রিম হবে মূল্যের ৫০%। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। ডিফল্ট অগ্রিম ৳৫০০, অনুরোধ গ্রহণের ৬০ মিনিটের মধ্যে দিতে হবে। ১০ মিনিট থেকে ৭ দিন সময় বেছে নিন।
-For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.|৳৫০০-এর কম বুকিং মূল্যে অগ্রিম হবে মূল্যের ৫০%। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। অনুরোধ গ্রহণের পরেই অগ্রিম দিন।
+For booking prices below ৳500, no advance is required. At ৳500 or above, the configured advance applies, capped at the booking price. The default advance is ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days.|৳৫০০-এর কম বুকিং মূল্যে কোনো অগ্রিম দিতে হবে না। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। ডিফল্ট অগ্রিম ৳৫০০, অনুরোধ গ্রহণের ৬০ মিনিটের মধ্যে দিতে হবে। ১০ মিনিট থেকে ৭ দিন সময় বেছে নিন।
+For booking prices below ৳500, no advance is required. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.|৳৫০০-এর কম বুকিং মূল্যে কোনো অগ্রিম দিতে হবে না। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। অনুরোধ গ্রহণের পরেই অগ্রিম দিন।
 Enter the payment service name|পেমেন্ট সেবার নাম লিখুন
 Have you checked and received this advance payment?|আপনি কি যাচাই করে এই অগ্রিম টাকা পেয়েছেন?
 Manage advance payments|অগ্রিম পেমেন্ট পরিচালনা করুন
