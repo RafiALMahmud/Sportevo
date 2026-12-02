@@ -2,6 +2,8 @@
 
 Published to Hostinger on **26 October 2026**.
 
+**Local fix, 5 November 2026 (not yet published):** matching regular generation start/end times now mean a full 24 hours. `00:00 → 00:00` with 60-minute slots creates all 24 slots, including `23:00 → 00:00` on the following day. The form explains this in English/Bangla. Peak pricing windows still require different start/end times. No migration is required. Backend suite: 219 tests / 2,132 assertions passing; frontend build/lint pass with existing warnings.
+
 ## Owner workflow
 
 Owner login, verification, Dashboard navigation and `/dashboard` now open `/dashboard/turf/schedule`. The first registered active field (lowest ID) is selected unless another field is specified in the URL. Owners without a complex have a registration link; field management remains at `/dashboard/turf`.
@@ -18,7 +20,7 @@ Public prices, owner prices, customer quotes, capped advances and commission use
 
 ## Midnight
 
-An end time earlier than the start means the next calendar day. `23:00 → 00:00` creates one hourly slot; `23:00 → 03:00` creates four. `00:00 → 02:00` starts at midnight on the selected date. Equal start/end times are rejected. Only complete slots fitting the range are created; next-day conflicts reject the entire batch atomically.
+An end time earlier than the start means the next calendar day. `23:00 → 00:00` creates one hourly slot; `23:00 → 03:00` creates four. `00:00 → 02:00` starts at midnight on the selected date. In the local 5 November fix, equal regular start/end times mean a full 24 hours ending at that time on the following day. Only complete slots fitting the range are created; next-day conflicts reject the entire batch atomically.
 
 Date filters use each slot's start date in the configured application timezone (Bangladesh in production). After-midnight starts appear on the following date. Cross-date cards show **Ends next day**; public time labels explicitly use Asia/Dhaka.
 

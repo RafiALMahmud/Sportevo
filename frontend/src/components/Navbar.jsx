@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle'
 import LanguageToggle from './LanguageToggle'
 import BrandLogo from './BrandLogo'
 import NavbarSearch from './NavbarSearch'
+import NotificationBell from './NotificationBell'
 import { dashboardPath } from '../utils/dashboardPath'
 
 export default function Navbar() {
@@ -84,7 +85,7 @@ function Navigation() {
     { to: '/', label: 'Home' }, { to: '/turfs', label: 'All Complexes' },
     ...(user ? [{ to: dashboard, label: 'Dashboard' }] : []),
     ...(user?.role === 'user' ? [{ to: '/bookings', label: 'My Bookings' }] : []),
-    { to: '/profile', label: 'My Profile' }, { to: '/how-to-book', label: 'How to book' },
+    { to: '/profile', label: 'My Profile' }, { to: user?.role === 'turf' ? '/how-to-manage' : '/how-to-book', label: user?.role === 'turf' ? 'How to manage' : 'How to book' },
   ]
   const links = items.map(item => <NavLink key={item.to} to={item.to} end={item.to === '/'} className="sport-nav-link">{t(item.label)}</NavLink>)
   const accountButtons = loading ? <span className="text-sm text-zinc-500">{t("Loading…")}</span> : user ? <button type="button" onClick={async () => { await logout(); setOpen(false); navigate('/login') }} className="rounded-lg border border-rose-800 bg-rose-950/30 px-3 py-2 text-sm font-medium text-rose-200 hover:bg-rose-950">{t("Logout")}</button>
@@ -92,14 +93,14 @@ function Navigation() {
   return <header ref={header} data-nav-compact={compact} onClick={(event) => { if (event.target.closest('a')) setOpen(false) }} className="sport-navbar sticky top-0 z-50 border-b border-zinc-900 bg-zinc-950/95 md:bg-zinc-950/80 md:backdrop-blur-md">
     <div className="sport-topbar"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"><span>{t("FIND YOUR FIELD. PLAY YOUR GAME.")}</span><a href="mailto:sportevobd@gmail.com">sportevobd@gmail.com</a></div></div>
     <div ref={inner} className="sport-nav-inner mx-auto px-4 sm:px-6 lg:px-8">
-      <Link ref={brand} to="/" aria-label={t("Go to home page")} className="sport-brand"><BrandLogo /><span className="sport-wordmark">Sport<span className="sport-brand-accent">Evo</span></span></Link>
+      <Link ref={brand} to="/" aria-label={t("Go to home page")} className="sport-brand"><BrandLogo /></Link>
       <div className="sport-nav-middle" aria-hidden={compact} inert={compact}>
         <nav ref={navigation} aria-label={t("Primary")} className="sport-nav-links">{links}{!user && <a href="/#faq" className="sport-nav-link">{t("FAQ")}</a>}</nav>
       </div>
       <div ref={controls} className="sport-nav-controls">
         <div className="sport-nav-tools">
         <button ref={searchToggle} type="button" title={t('Search complexes')} aria-label={t('Search complexes')} aria-expanded={searchOpen} aria-controls="navbar-complex-search" onClick={() => { setOpen(false); setSearchOpen(value => !value) }} className="navbar-search-toggle hidden h-10 w-10 items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 xl:flex"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg></button>
-        <LanguageToggle /><ThemeToggle />
+        {user && <NotificationBell key={user.id} />}<LanguageToggle /><ThemeToggle />
         </div>
         <div className="sport-account-desktop hidden items-center gap-2 xl:flex">{user && <Link to="/profile" title={user.name} className="sport-account-name hidden 2xl:block">{user.name}</Link>}{accountButtons}</div>
         <button ref={toggle} type="button" aria-label={open ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => { setSearchOpen(false); setOpen(!open) }} className="sport-menu-toggle items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">

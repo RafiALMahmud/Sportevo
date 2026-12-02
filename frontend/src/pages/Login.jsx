@@ -43,7 +43,7 @@ export default function Login() {
       <div className="auth-feature-panel hidden flex-1 flex-col justify-between p-12 lg:flex">
         <Link to="/" aria-label={t("SportEvo homepage")} className="flex w-fit items-center gap-3 rounded-xl transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
           <BrandLogo />
-          <span className="auth-feature-brand text-2xl font-bold">SportEvo</span>
+
         </Link>
         <div className="animate-fade-up">
           <h1 className="auth-feature-title text-4xl font-bold leading-tight">{t("Book your favorite ")}<span className="auth-feature-accent">{t("sports complex")}</span>{t(" in seconds.")}</h1>
@@ -67,7 +67,7 @@ export default function Login() {
           <div className="mb-8 text-center">
             <Link to="/" aria-label={t("SportEvo homepage")} className="mb-5 inline-flex items-center gap-2 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 lg:hidden">
               <BrandLogo />
-              <span className="text-lg font-bold text-white">SportEvo</span>
+
             </Link>
             <h2 className="text-2xl font-bold text-white">{t("Welcome back")}</h2>
             <p className="mt-1 text-sm text-zinc-500">{t("Sign in to your SportEvo account")}</p>

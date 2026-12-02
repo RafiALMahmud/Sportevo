@@ -12,7 +12,8 @@ export default function SlotGenerationForm({ field, dateLabel, timezone, form, o
   const normalQuote = quote(field.pricing_mode, field.pricing_mode === 'hour' ? field.price_per_hour : field.price_per_slot)
   const start = peakOnly ? form.peak_start : form.start_time
   const end = peakOnly ? form.peak_end : form.end_time
-  const overnight = end && start && end < start
+  const overnight = end && start && end <= start
+  const fullDay = !peakOnly && end && start && end === start
   const submit = event => {
     event.preventDefault()
     const values = { ...form, peak_only: peakOnly, peak_enabled: Boolean(peakEnabled), peak_pricing_mode: peakMode }
@@ -29,6 +30,8 @@ export default function SlotGenerationForm({ field, dateLabel, timezone, form, o
       <Input label={t('Minutes per slot')} type="number" min="15" max="240" required disabled={busy} value={form.slot_duration} onChange={event => set('slot_duration', event.target.value)} />
     </div>
     <p className="text-sm text-zinc-400">{t('An end time earlier than the start continues into the next day. Use 00:00 for midnight.')}</p>
+    <p className="text-sm text-zinc-400">{t('Matching start and end times generate a full 24 hours, ending at that time the next day.')}</p>
+    {fullDay && <p role="status" className="text-sm text-emerald-300">{t('Full-day schedule: 24 hours. Midnight to midnight includes the final slot ending at midnight.')}</p>}
     {overnight && <p className="text-sm text-emerald-300">{t('Overnight schedule: ends on the following calendar day. Slots after midnight appear under that new date.')}</p>}
     {!peakOnly && <p className="text-sm text-emerald-300">{t('Regular slot total')}: {money(normalQuote)} · {t('{count} minutes', { count: n(form.slot_duration || 0) })}</p>}
     {!peakOnly && <label className="flex items-center gap-3 text-sm font-medium"><input type="checkbox" disabled={busy} checked={form.peak_enabled} onChange={event => set('peak_enabled', event.target.checked)} />{t('Use peak-hour pricing')}</label>}

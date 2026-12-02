@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async'
 import { useTranslation } from '../i18n/useTranslation'
-import heroImage from '../assets/brand/sportevo-logo-transparent.webp'
-import touchIcon from '../assets/brand/apple-touch-icon-transparent.png'
+import heroImage from '../assets/brand/sportevo-official-transparent.png'
+import touchIcon from '../assets/brand/sportevo-official-touch-icon.png'
 
 const SITE_NAME = 'SportEvo'
 const DEFAULT_TITLE = 'SportEvo — Multi-Sport Turf Booking Platform'
@@ -30,7 +30,7 @@ export default function Seo({
       <meta name="description" content={translatedDescription} />
       <link rel="apple-touch-icon" href={touchIcon} />
       <link rel="canonical" href={canonical} />
-      {noIndex && <meta name="robots" content="noindex, nofollow" />}
+      <meta name="robots" content={noIndex ? 'noindex, follow' : 'index, follow'} />
 
       <meta property="og:type" content={type} />
       <meta property="og:locale" content={language === 'bn' ? 'bn_BD' : 'en_BD'} />

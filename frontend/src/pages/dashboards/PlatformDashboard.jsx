@@ -7,7 +7,7 @@ import { fieldRateLabel } from '../../utils/fieldPricing'
 import ContactInbox from '../../components/ContactInbox'
 import FeaturedAdmin from '../../components/FeaturedAdmin'
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import api from '../../api/client'
 import Badge from '../../components/Badge'
 import StatCard from '../../components/StatCard'
@@ -55,7 +55,12 @@ export default function PlatformDashboard() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
-  const [activeTab, setActiveTab] = useState(() => ['messages', 'featured'].includes(new URLSearchParams(window.location.search).get('tab')) ? new URLSearchParams(window.location.search).get('tab') : 'overview')
+  const location = useLocation()
+  const requestedTab = new URLSearchParams(location.search).get('tab')
+  const linkedTab = ['messages', 'featured', 'requests', 'turfs', 'operations'].includes(requestedTab) ? requestedTab : 'overview'
+  const [tabSelection, setTabSelection] = useState({ key: location.key, tab: linkedTab })
+  const activeTab = tabSelection.key === location.key ? tabSelection.tab : linkedTab
+  const setActiveTab = tab => setTabSelection({ key: location.key, tab })
 
   // --- All booking requests (platform-wide) ---
   const [slots, setSlots] = useState({ data: [], meta: null })

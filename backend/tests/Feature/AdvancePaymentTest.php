@@ -295,10 +295,21 @@ class AdvancePaymentTest extends TestCase
         $this->assertSame('100.00', $slot->fresh()->commission_amount);
     }
 
-    public function test_small_and_zero_prices_never_require_more_than_the_booking_price(): void
+    public function test_prices_below_500_use_half_price_advance_and_500_or_more_keep_the_configured_amount(): void
     {
         [, , , , $small] = $this->accepted(200);
-        $this->assertSame('200.00', $small->fresh()->advance_amount);
+        $this->assertSame('100.00', $small->fresh()->advance_amount);
+        [, , , , $underThreshold] = $this->accepted(499);
+        $this->assertSame('249.50', $underThreshold->fresh()->advance_amount);
+        [, , , , $atThreshold] = $this->accepted(500);
+        $this->assertSame('500.00', $atThreshold->fresh()->advance_amount);
+        [, , , , $aboveThreshold] = $this->accepted(700);
+        $this->assertSame('500.00', $aboveThreshold->fresh()->advance_amount);
+        [$owner, $customer, $turf, , $custom] = $this->fixture(800);
+        $turf->update(['advance_amount' => 250]);
+        $this->requestSlot($customer, $custom)->assertCreated()->assertJsonPath('booking.advance_amount', '250.00');
+        $this->assertSame('250.00', $custom->fresh()->advance_amount);
+        $this->actingAs($owner)->postJson('/api/bookings/'.$custom->id.'/accept')->assertOk();
         [, , , , $free] = $this->accepted(0);
         $this->assertFalse($free->fresh()->advance_required);
         $this->assertSame('not_required', $free->fresh()->advance_status);

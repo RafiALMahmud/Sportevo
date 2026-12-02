@@ -53,6 +53,9 @@ Route::middleware('throttle:browse')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', ValidateSessionVersion::class])->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\Api\AccountNotificationController::class, 'index'])->middleware('throttle:30,1');
+    Route::post('/notifications/read', [\App\Http\Controllers\Api\AccountNotificationController::class, 'read']);
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\Api\AccountNotificationController::class, 'read'])->whereNumber('id');
     Route::post('/auth/google/link', [AuthController::class, 'googleLink'])->middleware('throttle:6,1');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
@@ -93,6 +96,7 @@ Route::middleware(['auth:sanctum', ValidateSessionVersion::class])->group(functi
         Route::post('/turfs', [TurfController::class, 'store']);
         Route::get('/my-turf', [TurfController::class, 'myTurf']);
         Route::put('/my-turf', [TurfController::class, 'updateMyTurf']);
+        Route::post('/my-turf/translate-description', [TurfController::class, 'translateDescription'])->middleware('throttle:2,1');
         Route::post('/turfs/{turf}/slots', [TurfController::class, 'generateSlots']);
         Route::delete('/turfs/{turf}/slots', [TurfController::class, 'deleteSlots']);
         Route::patch('/turfs/{turf}/slots/{booking}/availability', [TurfController::class, 'setSlotAvailability']);

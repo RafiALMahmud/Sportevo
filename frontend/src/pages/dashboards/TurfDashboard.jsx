@@ -17,6 +17,8 @@ import Badge from '../../components/Badge'
 import Spinner from '../../components/Spinner'
 import Seo from '../../components/Seo'
 import LocationPicker from '../../components/LocationPicker'
+import { ComplexDetailsInputs } from '../../components/ComplexDetails'
+import ComplexDetailsPopup from '../../components/ComplexDetailsPopup'
 import WorkflowPanel from '../../components/WorkflowPanel'
 import OwnerSection, { OwnerIcon } from '../../components/OwnerSection'
 import { bookingDisplayStatus } from '../../utils/bookingStatus'
@@ -79,11 +81,13 @@ export default function TurfDashboard() {
       <Link to="/dashboard/turf/payments"><OwnerIcon name="price" /><span><strong>{t('Advance payments')}</strong><small>{t('Check payments and payment numbers')}</small></span></Link>
       <Link to="/dashboard/turf/featured"><OwnerIcon name="field" /><span><strong>{t('Feature your complex')}</strong><small>{t('Promote on the homepage')}</small></span></Link>
       <Link to="/profile"><OwnerIcon name="settings" /><span><strong>{t('Complex contact details')}</strong><small>{t('Name, phone and address')}</small></span></Link>
+      <ComplexDetailsPopup><OwnerIcon name="field" /><span><strong>{t('Description & facilities')}</strong><small>{t('About your complex and available facilities')}</small></span></ComplexDetailsPopup>
     </div></>}
     {error && <Alert message={error} />}{message && <Alert type="success" message={message} />}
     {!turf ? <Card><p className="mb-4 text-zinc-400">{t("One owner account can register one complex. Your first field is created automatically. An archived complex cannot be replaced on the same account.")}</p>
       <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await act('post', '/turfs', withPhotos(complexForm, complexPhotos))) setComplexPhotos([]) }}>
         {Object.entries({ name: 'Complex name', email: 'Contact email', phone: 'Contact phone', location: 'Complex location', field_name: 'First field name' }).map(([key, label]) => <Input key={key} label={t(label)} required type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} value={complexForm[key]} onChange={(e) => setComplexForm({ ...complexForm, [key]: e.target.value })} />)}
+        <ComplexDetailsInputs form={complexForm} onChange={setComplexForm} disabled={busy} />
         <FieldPlayersInput value={complexForm.players_per_side} onChange={value => setComplexForm({ ...complexForm, players_per_side: value })} disabled={busy} />
         <LocationPicker latitude={complexForm.latitude} longitude={complexForm.longitude} onChange={coordinates => setComplexForm({ ...complexForm, ...coordinates })} disabled={busy} />
         <FieldPricingInputs form={complexForm} onChange={setComplexForm} />

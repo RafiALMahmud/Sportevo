@@ -6,7 +6,7 @@ Published to Hostinger on 2026-10-19 with the backend, additive migration and fr
 
 1. A customer must supply a phone number at registration and before requesting a slot. Existing customers without one can add it in My Profile. Profile saves require a phone; admin-created customer/owner accounts require one too.
 2. New complexes must supply their receiving account number and payment service. bKash is the default; Nagad, Rocket or a typed service name can be chosen.
-3. The owner configures an advance and deadline. New complex registration defaults to **enabled, ৳500, 60 minutes**. The 2 November published follow-up lowers the minimum to **10 minutes**, retaining the **10,080-minute (7 day)** maximum. Amounts must be positive and no more than ৳100,000; the booking's advance is capped at its total quote. Free bookings do not require an advance.
+3. The owner configures an advance and deadline. New complex registration defaults to **enabled, ৳500, 60 minutes**. When a booking quote is below **৳500**, its advance is **50% of that quote**. At **৳500 or more**, the configured amount applies, capped at the quote. The 2 November published follow-up lowers the minimum to **10 minutes**, retaining the **10,080-minute (7 day)** maximum. Configured amounts must be positive and no more than ৳100,000. Free bookings do not require an advance.
 4. The customer requests an available slot. Advance terms, payment service and receiving number are snapshotted alongside the original total/commission rate. Do not pay before acceptance.
 5. Owner/admin acceptance reserves the slot and starts its deadline. The customer sees the receiving account, amount and deadline in My Bookings. No platform commission is charged yet for advance-required bookings.
 6. The customer pays the owner externally and submits a transaction ID or reference name before the deadline.
@@ -21,6 +21,7 @@ Owner payments have a separate page: **Owner dashboard → Advance payments & se
 - Owners and admins can turn advance collection off for **new requests**. An existing pending/accepted request keeps its snapshotted terms.
 - For an existing accepted unpaid/review booking, owners/admins can explicitly **Waive advance**. This confirms the booking and records normal commission, without claiming any money was received.
 - Changes to a provider, number, advance amount, window, field rate or commission rate do not rewrite an existing booking's terms.
+- The advance is calculated when the customer requests a slot and stored in the booking's existing `advance_amount` column with its other terms. No schema change is needed for the under-৳500 calculation. Historical and already-pending booking snapshots remain intact; new requests use the updated rule.
 - Existing complexes migrate with collection **off**, amount 500 and window 60, because their real receiving numbers are unknown. Owners must finish payment-account setup before enabling it. Newly registered complexes require the number even if they choose not to collect advances.
 - Existing requests/bookings migrate with `advance_required=false` and keep their previous quotes, states and commission. They are not retroactively put on payment timers.
 - Existing phone values are retained; the migration does not invent missing numbers or modify personal details.

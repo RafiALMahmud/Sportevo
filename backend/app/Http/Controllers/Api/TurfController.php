@@ -82,7 +82,7 @@ class TurfController extends Controller
             User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             abort_if(Turf::withTrashed()->where('turf_manager_id', $request->user()->id)->exists(), 409, 'Each owner account can register one complex. Use a separate account for another complex.');
             $pricing = FieldPricing::attributes($request->validated());
-            $turf = Turf::create($request->only(['name', 'email', 'phone', 'location']) + ComplexLocation::attributes($request) +
+            $turf = Turf::create(\App\Services\ComplexDetails::attributes($request->only(['name', 'email', 'phone', 'location', ...\App\Services\ComplexDetails::INPUTS])) + ComplexLocation::attributes($request) +
                 ['price_per_slot' => $pricing['price_per_slot'], 'commission_rate' => 10, 'turf_manager_id' => $request->user()->id, 'is_approved' => false,
                     'advance_enabled' => $request->boolean('advance_enabled', true), 'advance_amount' => $request->input('advance_amount', 500),
                     'advance_window_minutes' => $request->input('advance_window_minutes', 60), 'payment_provider' => $request->payment_provider,
@@ -95,6 +95,7 @@ class TurfController extends Controller
             return $field;
         });
         $turf = $field->turf;
+        \App\Services\ComplexDetails::schedule($turf, true);
 
         return response()->json(['message' => 'Complex registered with its first field. Pending admin approval.', 'turf' => $turf->load('fields.sports', 'fields.photos')], 201);
     }
@@ -102,7 +103,8 @@ class TurfController extends Controller
     public function updateMyTurf(UpdateMyTurfRequest $request)
     {
         $turf = Turf::where('turf_manager_id', $request->user()->id)->firstOrFail();
-        $turf->update($request->only(['name', 'email', 'phone', 'location', 'booking_request_emails']) + ComplexLocation::attributes($request));
+        $turf->update(\App\Services\ComplexDetails::attributes($request->only(['name', 'email', 'phone', 'location', 'booking_request_emails', ...\App\Services\ComplexDetails::INPUTS]), $turf) + ComplexLocation::attributes($request));
+        \App\Services\ComplexDetails::schedule($turf);
 
         return response()->json(['message' => 'Complex updated.', 'turf' => $turf->fresh(['fields.sports', 'fields.photos'])]);
     }
@@ -110,6 +112,15 @@ class TurfController extends Controller
     public function myTurf(Request $request)
     {
         return response()->json(['turf' => Turf::where('turf_manager_id', $request->user()->id)->with(['fields.sports', 'fields.photos', 'deletionRequest'])->first()]);
+    }
+
+    public function translateDescription(Request $request)
+    {
+        $turf = Turf::where('turf_manager_id', $request->user()->id)->firstOrFail();
+        abort_unless($turf->description_auto_translate && trim($turf->description_bn ?? ''), 422, 'Add a Bangla description and enable automatic translation first.');
+        abort_if($turf->description_translation_status === 'queued', 409, 'Translation is already queued.');
+        \App\Services\ComplexDetails::schedule($turf, true);
+        return response()->json(['message' => 'Description translation requested.', 'turf' => $turf->fresh()]);
     }
 
     public function generateSlots(GenerateSlotsRequest $request, Turf $turf)
@@ -123,7 +134,7 @@ class TurfController extends Controller
             $endTime = $request->boolean('peak_only') ? $request->peak_end : $request->end_time;
             $start = Carbon::parse("{$request->date} {$startTime}");
             $end = Carbon::parse("{$request->date} {$endTime}");
-            if ($end->lessThan($start)) {
+            if ($end->lessThanOrEqualTo($start)) {
                 $end->addDay();
             }
             abort_if($start->lessThanOrEqualTo(now()), 422, 'Generate slots only in the future.');

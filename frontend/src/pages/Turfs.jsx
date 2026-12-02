@@ -10,6 +10,13 @@ import { Card, Input, Select, Alert } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import ComplexCover from '../components/ComplexCover'
 
+function initialDirectory() {
+  try {
+    const data = JSON.parse(document.getElementById('public-directory-data')?.textContent || 'null')
+    return data?.path === window.location.pathname && data.query === window.location.search && Array.isArray(data.data) ? data : null
+  } catch { return null }
+}
+
 export default function Turfs() {
   const location = useLocation()
   return <ComplexResults key={location.key} />
@@ -19,7 +26,8 @@ function ComplexResults() {
   const [params, setParams] = useSearchParams()
   const { t } = useTranslation()
   const { user } = useAuth()
-  const [turfs, setTurfs] = useState([])
+  const [initial] = useState(initialDirectory)
+  const [turfs, setTurfs] = useState(() => initial?.data || [])
   const [sports, setSports] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -30,7 +38,7 @@ function ComplexResults() {
   const [location, setLocation] = useState(filters.location)
   const requestedPage = Number(params.get('page') || 1)
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const [lastPage, setLastPage] = useState(1)
+  const [lastPage, setLastPage] = useState(() => initial?.last_page || 1)
   const setPage = next => { const updated = new URLSearchParams(params); if (next > 1) updated.set('page', String(next)); else updated.delete('page'); setParams(updated) }
 
   useEffect(() => {
@@ -120,7 +128,7 @@ function ComplexResults() {
         </form>
       </Card>
 
-      {error && <Alert type="error" message={error} />}
+      {error && <Alert type="error" message={turfs.length ? t('Showing the listings loaded with this page. Refresh to check for updates.') : error} />}
 
       {loading && !turfs.length ? (
         <div className="flex justify-center py-20">

@@ -25,7 +25,7 @@ class GenerateSlotsRequest extends FormRequest
             'field_id' => ['required', 'integer', 'exists:fields,id'],
             'date' => ['required', 'bail', 'date_format:Y-m-d'],
             'start_time' => [Rule::excludeIf($this->boolean('peak_only')), 'required', 'bail', 'date_format:H:i'],
-            'end_time' => [Rule::excludeIf($this->boolean('peak_only')), 'required', 'bail', 'date_format:H:i', 'different:start_time'],
+            'end_time' => [Rule::excludeIf($this->boolean('peak_only')), 'required', 'bail', 'date_format:H:i'],
             'slot_duration' => ['required', 'bail', 'integer', 'min:15', 'max:240'],
             'peak_enabled' => ['sometimes', 'boolean'],
             'peak_only' => ['sometimes', 'boolean'],

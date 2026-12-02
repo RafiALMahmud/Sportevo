@@ -16,6 +16,7 @@ const PlatformDashboard = lazy(() => import('./pages/dashboards/PlatformDashboar
 const Turfs = lazy(() => import('./pages/Turfs'))
 const MapSearch = lazy(() => import('./pages/MapSearch'))
 const HowToBook = lazy(() => import('./pages/HowToBook'))
+const HowToManage = lazy(() => import('./pages/HowToManage'))
 const TurfDetail = lazy(() => import('./pages/TurfDetail'))
 const FieldSelection = lazy(() => import('./pages/FieldSelection'))
 const Reports = lazy(() => import('./pages/Reports'))
@@ -72,6 +73,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/explore" element={<MapSearch />} />
         <Route path="/how-to-book" element={<HowToBook />} />
+        <Route path="/how-to-manage" element={<ProtectedRoute allowedRoles={['turf']}><HowToManage /></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
         <Route path="/turfs/:id/fields/:selectedFieldId" element={<TurfDetail />} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

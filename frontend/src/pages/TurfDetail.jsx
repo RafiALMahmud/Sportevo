@@ -10,12 +10,17 @@ import { useAuth } from '../context/AuthContext'
 import Spinner from '../components/Spinner'
 import Seo from '../components/Seo'
 import FieldGallery from '../components/FieldGallery'
+import AboutComplex from '../components/ComplexDetails'
 import Badge from '../components/Badge'
 import BookingGuideDialog from '../components/BookingGuideDialog'
 import { Alert, Button, Card, Input } from '../components/ui'
 
 
 const REVIEWABLE = ['booked', 'completed']
+const advanceAmountFor = (price, configuredAmount) => {
+  const total = Number(price || 0)
+  return total < 500 ? Math.round(total * 50) / 100 : Math.min(total, Number(configuredAmount || 0))
+}
 
 export default function TurfDetail() {
   const { t, locale } = useTranslation()
@@ -149,8 +154,9 @@ export default function TurfDetail() {
         <div className="text-right"><div className="text-xl font-bold text-emerald-400">{money(fieldRate(field))}</div><div className="text-xs text-zinc-500">{t("per ")}{field?.pricing_mode === 'hour' ? t("hour") : t("slot")}</div><div className="mt-2 text-sm text-amber-300">★ {Number(turf.reviews_avg_rating || 0).toFixed(1)} <span className="text-zinc-500">({turf.reviews_count || 0}{t(" reviews)")}</span></div></div></div>
         </div>
     </Card>
+    <AboutComplex turf={turf} />
     <Card><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="text-lg font-semibold text-white">{t("Field schedule")}</h2><p className="text-sm text-zinc-500">{t("Your contact details stay private until the owner accepts.")}</p><p className="mt-2 text-sm text-zinc-400">{t('Slots stay visible: available, in process or already booked.')}</p></div><div className="w-full sm:w-52"><Input label={t("Date")} type="date" value={date} disabled={requesting} onChange={(e) => { setSlots([]); setDate(e.target.value) }} /></div></div>
-      {turf.advance_enabled && <p className="mt-3 text-sm text-emerald-300">{t('Configured advance')}: {money(turf.advance_amount)} · {t('Configured payment window')}: {t('{count} minutes', { count: turf.advance_window_minutes })}. {t('The final advance never exceeds your slot price. Pay only after acceptance.')}</p>}
+      {turf.advance_enabled && <p className="mt-3 text-sm text-emerald-300">{t('Configured advance')}: {money(turf.advance_amount)} · {t('Configured payment window')}: {t('{count} minutes', { count: turf.advance_window_minutes })}. {t('For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>}
       {!user && <p className="mt-3 text-sm text-zinc-400"><Link to="/login" className="text-emerald-400 underline">{t("Sign in as a customer")}</Link>{t(" to request a slot.")}</p>}
       {user && user.role !== 'user' && <p className="mt-3 text-sm text-zinc-400">{t("Booking requests require a customer account.")}</p>}
       {user?.role === 'user' && !user.phone && <p className="mt-3 text-sm text-amber-300">{t('A phone number is required to book.')} <Link className="underline" to="/profile">{t('Add your phone in My Profile')}</Link></p>}
@@ -158,7 +164,7 @@ export default function TurfDetail() {
         <div className="text-sm font-semibold">{new Date(slot.start_time).toLocaleTimeString(locale, { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit' })} – {new Date(slot.end_time).toLocaleTimeString(locale, { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit' })}</div>
         {slotCrossesMidnight(slot) && <p className="text-xs text-zinc-400">{t('Ends next day')}</p>}{slot.is_peak && <p className="text-xs text-emerald-300">{t('Peak hours')}</p>}
         <p className="text-sm text-emerald-300">{money(slot.price ?? field?.price_per_slot)}</p><Badge status={slot.display_status || slot.status} />
-        {turf.advance_enabled && slot.status === 'available' && <p className="text-xs text-zinc-400">{t('Advance payment')}: {money(Math.min(Number(turf.advance_amount), Number(slot.price ?? field?.price_per_slot)))}</p>}
+        {turf.advance_enabled && slot.status === 'available' && <p className="text-xs text-zinc-400">{t('Advance payment')}: {money(advanceAmountFor(slot.price ?? fieldRate(field), turf.advance_amount))}</p>}
         {user?.role === 'user' && slot.status === 'available' && slot.can_request !== false && <Button className="w-full !px-2 !py-1.5 text-xs" disabled={requesting || !user.phone} onClick={event => { guideTrigger.current = event.currentTarget; event.currentTarget.focus({ preventScroll: true }); requestSlot(slot) }}>{t('Request slot')}</Button>}
       </div>)}</div>
       {!slots.length && <p className="mt-5 text-center text-zinc-500">{t("No slots for this date")}</p>}</Card>

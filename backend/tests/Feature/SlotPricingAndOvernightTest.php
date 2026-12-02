@@ -64,6 +64,36 @@ class SlotPricingAndOvernightTest extends TestCase
         $this->actingAs($this->person())->postJson('/api/bookings', $this->requestSlot($slot))->assertCreated()->assertJsonPath('booking.price', '1000.00');
     }
 
+    public function test_midnight_to_midnight_generates_all_24_hourly_slots_and_final_slot_is_bookable(): void
+    {
+        [$owner, $turf, $field] = $this->facility();
+        $payload = $this->generation($field->id, ['start_time' => '00:00', 'end_time' => '00:00']);
+        $url = '/api/turfs/'.$turf->id;
+        $this->actingAs($owner)->postJson($url.'/slots', $payload)->assertCreated()->assertJsonCount(24, 'slots');
+        $slots = $field->bookings()->orderBy('start_time')->get();
+        $this->assertSame($payload['date'].' 00:00', $slots->first()->start_time->format('Y-m-d H:i'));
+        $last = $slots->last();
+        $this->assertSame($payload['date'].' 23:00', $last->start_time->format('Y-m-d H:i'));
+        $this->assertTrue($last->end_time->equalTo($slots->first()->start_time->copy()->addDay()));
+        foreach (['/slots' => 'slots', '/schedule' => 'bookings'] as $path => $key) {
+            $this->getJson($url.$path.'?field_id='.$field->id.'&date='.$payload['date'])->assertOk()->assertJsonCount(24, $key);
+        }
+        $this->actingAs($this->person())->postJson('/api/bookings', $this->requestSlot($last))->assertCreated();
+    }
+
+    public function test_full_day_generation_checks_final_interval_conflicts_atomically_and_allows_next_day_boundary(): void
+    {
+        [$owner, $turf, $field] = $this->facility();
+        $url = '/api/turfs/'.$turf->id.'/slots';
+        $payload = $this->generation($field->id, ['start_time' => '00:00', 'end_time' => '00:00']);
+        $this->actingAs($owner)->postJson($url, array_replace($payload, ['start_time' => '23:00']))->assertCreated();
+        $this->postJson($url, $payload)->assertConflict();
+        $this->assertDatabaseCount('bookings', 1);
+        $payload['date'] = now()->addDays(4)->toDateString();
+        $this->postJson($url, $payload)->assertCreated()->assertJsonCount(24, 'slots');
+        $this->assertDatabaseCount('bookings', 25);
+    }
+
     public function test_overnight_slots_are_partitioned_by_start_date_and_next_day_overlaps_are_atomic(): void
     {
         [$owner, $turf, $field] = $this->facility();
@@ -121,13 +151,13 @@ class SlotPricingAndOvernightTest extends TestCase
         }
     }
 
-    public function test_peak_validation_and_equal_times_do_not_create_any_slots(): void
+    public function test_invalid_peak_settings_do_not_create_any_slots(): void
     {
         [$owner, $turf, $field] = $this->facility();
         $url = '/api/turfs/'.$turf->id.'/slots';
         $base = $this->generation($field->id, ['peak_enabled' => true, 'peak_start' => '18:00', 'peak_end' => '20:00', 'peak_pricing_mode' => 'slot', 'peak_rate' => 1500]);
         $this->actingAs($owner);
-        foreach ([['peak_start' => '25:00'], ['peak_end' => '18:00'], ['peak_rate' => -1], ['peak_rate' => 100001], ['peak_rate' => null], ['peak_pricing_mode' => 'day'], ['end_time' => '17:00']] as $invalid) {
+        foreach ([['peak_start' => '25:00'], ['peak_end' => '18:00'], ['peak_rate' => -1], ['peak_rate' => 100001], ['peak_rate' => null], ['peak_pricing_mode' => 'day']] as $invalid) {
             $this->postJson($url, array_replace($base, $invalid))->assertUnprocessable();
             $this->assertDatabaseCount('bookings', 0);
         }
@@ -158,7 +188,7 @@ class SlotPricingAndOvernightTest extends TestCase
         $url = '/api/turfs/'.$turf->id.'/slots/'.$slot->id.'/price';
         $this->patchJson($url, ['pricing_mode' => 'slot', 'rate' => 400])->assertOk();
         $this->actingAs($this->person())->postJson('/api/bookings', $this->requestSlot($slot) + ['price' => 1])->assertCreated()
-            ->assertJsonPath('booking.price', '400.00')->assertJsonPath('booking.advance_amount', '400.00');
+            ->assertJsonPath('booking.price', '400.00')->assertJsonPath('booking.advance_amount', '200.00');
         $this->actingAs($owner)->patchJson($url, ['pricing_mode' => 'slot', 'rate' => 900])->assertConflict();
         $field->update(['price_per_hour' => 9000]);
         $this->postJson('/api/bookings/'.$slot->id.'/accept')->assertOk();

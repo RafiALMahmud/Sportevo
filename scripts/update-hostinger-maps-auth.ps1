@@ -32,7 +32,7 @@ if ($name -notmatch '^\.sportevo-maps-auth-[a-f0-9]{32}$' -or $state.sha256 -not
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.sha256) { throw 'Prepared archive changed; prepare a fresh release.' }
 if ($PrepareOnly) { Write-Output 'MAPS_AUTH_PACKAGE_READY'; return }
 Write-Host 'Enter your Hostinger SSH password for upload and activation.'
-Write-Host 'This publishes featured complexes, manual promotion payments, 10-minute advance options, mobile slot popups and the bilingual booking guide.'
+Write-Host 'This publishes the full-day slot fix: 12 AM to 12 AM generates 24 hours, including the final slot ending at midnight.'
 Write-Host 'Dependencies are installed privately before maintenance. Existing records, uploads, SMTP credentials and encryption keys are preserved.'
 Write-Host 'Only GOOGLE_CLIENT_ID is added/updated in production configuration. No Google Maps billing or client secret is used.'
 $exitCode = 0
@@ -163,6 +163,8 @@ find "$app/vendor" -type d -exec chmod 755 {} +
 find "$app/vendor" -type f -exec chmod 644 {} +
 php artisan migrate --force --path=database/migrations/2026_11_02_000001_add_google_identity_and_complex_coordinates.php
 php artisan migrate --force --path=database/migrations/2026_11_02_000002_add_featured_complex_placements.php
+php artisan migrate --force --path=database/migrations/2026_11_02_000003_create_account_notifications.php
+php artisan migrate --force --path=database/migrations/2026_11_04_000001_add_complex_descriptions_and_facilities.php
 php <<'CONFIGURE'
 <?php
 require 'vendor/autoload.php';
@@ -188,6 +190,20 @@ php <<'VERIFY'
 require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+foreach (['user_id', 'payload', 'read_at'] as $column) {
+    if (!Illuminate\Support\Facades\Schema::hasColumn('account_notifications', $column)) throw new RuntimeException('Required notification schema missing.');
+}
+foreach ([['/api/notifications', 'GET', 'AccountNotificationController@index'], ['/api/notifications/read', 'POST', 'AccountNotificationController@read']] as [$url, $method, $action]) {
+    $route = $app['router']->getRoutes()->match(Illuminate\Http\Request::create($url, $method));
+    if (!str_contains($route->getActionName(), $action)) throw new RuntimeException('Required notification route missing.');
+}
+if (!class_exists(App\Observers\AccountNotificationObserver::class)) throw new RuntimeException('Notification observer missing.');
+echo "ACCOUNT_NOTIFICATION_SCHEMA_ROUTES_READY\n";
+foreach (['description_bn', 'description_en', 'description_auto_translate', 'description_translation_status', 'facilities'] as $column) {
+    if (!Illuminate\Support\Facades\Schema::hasColumn('turfs', $column)) throw new RuntimeException('Required complex description schema missing.');
+}
+if (!class_exists(App\Jobs\TranslateComplexDescription::class)) throw new RuntimeException('Description translation job missing.');
+echo "COMPLEX_DESCRIPTIONS_FACILITIES_AND_TRANSLATION_READY\n";
 foreach (['users' => ['google_subject','google_subject_hash'], 'turfs' => ['latitude','longitude'], 'bookings' => ['is_peak','advance_required'], 'fields' => ['players_per_side'], 'featured_requests' => ['amount','receiver_number','status'], 'featured_placements' => ['starts_at','ends_at','is_enabled'], 'featured_settings' => ['payment_details']] as $table => $fields) {
     foreach ($fields as $column) if (!Illuminate\Support\Facades\Schema::hasColumn($table,$column)) throw new RuntimeException('Required schema column missing.');
 }
@@ -219,6 +235,14 @@ test "$validation_status" = 422 || { echo PLACE_SEARCH_ROUTE_HTTP_CHECK_FAILED; 
 echo PLACE_SEARCH_PUBLIC_VALIDATION_VERIFIED
 featured_type=$(curl -fsS --max-time 20 -H 'Accept: application/json' -o /dev/null -w '%{content_type}' 'https://sportevo.games/api/featured-complexes')
 case "$featured_type" in *application/json*) echo PUBLIC_FEATURED_COMPLEXES_VERIFIED ;; *) echo FEATURED_HTTP_CHECK_FAILED; exit 1 ;; esac
+verification=$(curl -fsS --max-time 20 'https://sportevo.games/googlea4f684d707a64533.html')
+test "$verification" = 'google-site-verification: googlea4f684d707a64533.html' || { echo GOOGLE_VERIFICATION_FILE_HTTP_CHECK_FAILED; exit 1; }
+echo GOOGLE_VERIFICATION_FILE_PUBLIC_AND_EXACT
+curl -fsS --max-time 20 "https://sportevo.games/robots.txt?deploy_check=$(date +%s)" -o "$stage/robots-check.txt"
+php -r '$r=file_get_contents($argv[1]); foreach (["Allow: /api/turfs?", "Allow: /api/sports$", "Disallow: /api/"] as $rule) if (!str_contains($r,$rule)) exit(1);' "$stage/robots-check.txt"
+curl -fsS --max-time 20 'https://sportevo.games/turfs' -o "$stage/directory-check.html"
+php -r '$h=file_get_contents($argv[1]); if (!str_contains($h,"id=\"public-directory-data\"") || !str_contains($h,"index, follow")) exit(1);' "$stage/directory-check.html"
+echo PUBLIC_DIRECTORY_BOOTSTRAP_AND_CRAWL_RESOURCES_VERIFIED
 touch "$stage/activation-complete"
 trap - EXIT HUP INT TERM
 echo MAPS_AUTH_UPDATE_COMPLETE

@@ -16,6 +16,7 @@ import { slotCrossesMidnight } from '../../utils/slotTime'
 import BookingAdvancePanel from '../../components/BookingAdvancePanel'
 import { bookingDisplayStatus, isOfflineBooking } from '../../utils/bookingStatus'
 import Seo from '../../components/Seo'
+import ComplexDetailsPopup from '../../components/ComplexDetailsPopup'
 import Spinner from '../../components/Spinner'
 import { Alert, Button, Card, Input, Select } from '../../components/ui'
 
@@ -126,6 +127,7 @@ export default function FieldSchedule() {
       <button type="button" disabled={!field || busy} onClick={() => document.getElementById('owner-time-slots')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><OwnerIcon name="price" /><span><strong>{t('Change a slot')}</strong><small>{t('Choose a time below')}</small></span></button>
       <Link to="/dashboard/turf"><OwnerIcon name="field" /><span><strong>{t('Manage fields & complex')}</strong><small>{t('Photos, payments and settings')}</small></span></Link>
       <Link to="/dashboard/turf/featured"><OwnerIcon name="field" /><span><strong>{t('Feature your complex')}</strong><small>{t('Promote on the homepage')}</small></span></Link>
+      <ComplexDetailsPopup><OwnerIcon name="field" /><span><strong>{t('Description & facilities')}</strong><small>{t('About your complex and available facilities')}</small></span></ComplexDetailsPopup>
     </div>
     {error && <Alert message={error} />}{message && <Alert type="success" message={message} />}
     {!field ? <Card><p>{t("Add a field from your dashboard to start creating slots.")}</p></Card> : <>

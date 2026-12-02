@@ -33,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        foreach ([Booking::class, CancellationRequest::class, Turf::class, Review::class,
+            \App\Models\IssueReport::class, \App\Models\ContactMessage::class, \App\Models\FeaturedRequest::class] as $model) {
+            $model::observe(\App\Observers\AccountNotificationObserver::class);
+        }
         foreach ([User::class, Turf::class, Field::class,
             Booking::class, Review::class, TurfPhoto::class,
             WalletEntry::class, CancellationRequest::class,

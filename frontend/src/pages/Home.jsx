@@ -28,6 +28,13 @@ export default function Home() {
   const [filters, setFilters] = useState({ search: '', sport: '' })
   const [ownTurf, setOwnTurf] = useState(null)
   const { user } = useAuth()
+  const findField = event => {
+    event.preventDefault()
+    const form = document.getElementById('complex-search')
+    window.history.replaceState(window.history.state, '', '#complex-search')
+    form?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    form?.querySelector('input')?.focus({ preventScroll: true })
+  }
 
   const load = useCallback((signal) => {
     setLoading(true)
@@ -80,7 +87,7 @@ export default function Home() {
           <h1>{t("Your game.")}<br /><em>{t("A new dimension.")}</em></h1>
           <p className="sport-hero-description">{t("Bring your team. Find your field. Discover sports complexes across Bangladesh and make time for the game you love.")}</p>
           <div className="sport-hero-actions">
-            <a href="#complexes" className="sport-button sport-button-primary">{t("Find a field ")}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" /></svg></a>
+            <a href="#complex-search" onClick={findField} className="sport-button sport-button-primary">{t("Find a field ")}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" /></svg></a>
             <Link to="/turfs" className="sport-button sport-button-secondary">{t("Explore complexes")}</Link>
           </div>
           <div className="sport-hero-details"><span>{t("Football, cricket & more")}</span><span>{t("Prices in BDT")}</span><span>{t("Choose your time slot")}</span></div>
@@ -103,6 +110,8 @@ export default function Home() {
         <SportsShowcase />
         <div className="map-actions home-map-actions"><Link to="/explore?near=1">{t('Find complexes near me')}</Link><Link to="/explore">{t('Explore on map')}</Link></div>
           <form
+            id="complex-search"
+            style={{ scrollMarginTop: '160px' }}
             onSubmit={handleSearch}
             className="venue-search grid gap-3 md:grid-cols-[1fr_220px_auto]"
           >

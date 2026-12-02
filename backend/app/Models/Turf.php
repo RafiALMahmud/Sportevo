@@ -34,6 +34,7 @@ class Turf extends Model
 
     protected $fillable = [
         'name',
+        'description_bn', 'description_en', 'description_auto_translate', 'description_translation_status', 'facilities',
         'email',
         'phone',
         'location',
@@ -47,6 +48,7 @@ class Turf extends Model
     ];
 
     protected $casts = [
+        'facilities' => 'array', 'description_auto_translate' => 'boolean',
         'latitude' => 'float', 'longitude' => 'float',
         'phone' => 'encrypted',
         'is_approved' => 'boolean',

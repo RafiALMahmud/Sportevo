@@ -31,11 +31,18 @@ class AdvancePayment
 
         return [
             'advance_required' => $required, 'advance_status' => $required ? 'awaiting_acceptance' : 'not_required',
-            'advance_amount' => $required ? min(round($price, 2), (float) $turf->advance_amount) : 0,
+            'advance_amount' => $required ? self::amountFor($price, (float) $turf->advance_amount) : 0,
             'advance_window_minutes' => $required ? $turf->advance_window_minutes : null,
             'payment_provider' => $required ? $turf->payment_provider : null,
             'payment_number' => $required ? $turf->payment_number : null,
         ];
+    }
+
+    public static function amountFor(float $price, float $configuredAmount): float
+    {
+        $price = round($price, 2);
+
+        return $price < 500 ? round($price / 2, 2) : min($price, round($configuredAmount, 2));
     }
 
     public static function chargeCommission(Booking $booking, ?int $actorId): void

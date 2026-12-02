@@ -1,5 +1,77 @@
 // English interface text is the stable key; account and booking data are never translated here.
 export default Object.fromEntries(String.raw`
+Automatic translation sends only your public Bangla description to a translation service. Review the English wording after translation.|স্বয়ংক্রিয় অনুবাদের জন্য শুধু আপনার প্রকাশ্য বাংলা বিবরণ অনুবাদ সেবায় পাঠানো হবে। অনুবাদের পর ইংরেজি লেখাটি দেখে নিন।
+About your complex and available facilities|কমপ্লেক্সের পরিচিতি ও উপলব্ধ সুযোগ-সুবিধা
+Refresh translation status|অনুবাদের অবস্থা আবার দেখুন
+Description|বিবরণ
+Description & facilities|বিবরণ ও সুযোগ-সুবিধা
+Description in Bangla (optional)|বাংলায় বিবরণ (ঐচ্ছিক)
+Description in Bangla or English (optional)|বাংলা বা ইংরেজিতে বিবরণ (ঐচ্ছিক)
+Write in Bangla or English. Bangla is detected and automatically translated into English. Visitors see the version selected in the navbar language menu.|বাংলা বা ইংরেজিতে লিখুন। বাংলা শনাক্ত করে স্বয়ংক্রিয়ভাবে ইংরেজিতে অনুবাদ করা হয়। নেভবারের ভাষা মেনুতে দর্শকের বেছে নেওয়া ভাষায় বিবরণ দেখানো হয়।
+Only your public description is sent to the free translation service. The original stays visible if translation is unavailable.|শুধু আপনার প্রকাশ্য বিবরণ বিনামূল্যের অনুবাদ সেবায় পাঠানো হয়। অনুবাদ পাওয়া না গেলে মূল বিবরণ দেখানো হয়।
+Showing the original description. English translation is not available yet.|মূল বিবরণ দেখানো হচ্ছে। ইংরেজি অনুবাদ এখনও পাওয়া যায়নি।
+Description in English (optional)|ইংরেজিতে বিবরণ (ঐচ্ছিক)
+Automatically translate Bangla descriptions into English|বাংলা বিবরণ স্বয়ংক্রিয়ভাবে ইংরেজিতে অনুবাদ করুন
+Automatic translation sends only your public Bangla description to Google Cloud Translation. Review the English wording after translation.|স্বয়ংক্রিয় অনুবাদের জন্য শুধু আপনার প্রকাশ্য বাংলা বিবরণ Google Cloud Translation-এ পাঠানো হবে। অনুবাদের পর ইংরেজি লেখাটি দেখে নিন।
+Turn automatic translation off to write or correct the English version yourself.|ইংরেজি বিবরণ নিজে লিখতে বা সংশোধন করতে স্বয়ংক্রিয় অনুবাদ বন্ধ করুন।
+Available facilities|উপলব্ধ সুযোগ-সুবিধা
+Select only the facilities your complex actually provides.|আপনার কমপ্লেক্সে যে সুযোগ-সুবিধাগুলো আছে, শুধু সেগুলো নির্বাচন করুন।
+Custom facility name|নতুন সুযোগ-সুবিধার নাম
++ Add facility|+ সুবিধা যোগ করুন
+Custom facility names can be written in Bangla or English. Up to 30 facilities.|নতুন সুযোগ-সুবিধার নাম বাংলায় বা ইংরেজিতে লিখতে পারবেন। সর্বোচ্চ ৩০টি যোগ করা যাবে।
+Save description & facilities|বিবরণ ও সুযোগ-সুবিধা সংরক্ষণ করুন
+English translation is queued.|ইংরেজি অনুবাদ অপেক্ষমাণ রয়েছে।
+English translation is ready.|ইংরেজি অনুবাদ তৈরি হয়েছে।
+Translation failed. Your Bangla description is saved. You can retry.|অনুবাদ করা যায়নি। আপনার বাংলা বিবরণ সংরক্ষিত আছে। আবার চেষ্টা করতে পারবেন।
+Translation service is not configured yet. Your Bangla description is saved.|অনুবাদ সেবা এখনো চালু করা হয়নি। আপনার বাংলা বিবরণ সংরক্ষিত আছে।
+Retry English translation|ইংরেজি অনুবাদের জন্য আবার চেষ্টা করুন
+About this complex|এই কমপ্লেক্স সম্পর্কে
+Automatically translated from Bangla.|বাংলা থেকে স্বয়ংক্রিয়ভাবে অনূদিত।
+Parking|পার্কিং
+Changing Room|পোশাক পরিবর্তনের কক্ষ
+Gallery|গ্যালারি
+Washroom|শৌচাগার
+Drinking water|খাবার পানি
+Floodlights|ফ্লাডলাইট
+Seating area|বসার জায়গা
+Cafeteria|ক্যাফেটেরিয়া
+Prayer room|নামাজের স্থান
+First aid|প্রাথমিক চিকিৎসা
+Payment reference needs correction|পেমেন্টের রেফারেন্স সংশোধন করতে হবে
+Booking request sent|বুকিং অনুরোধ পাঠানো হয়েছে
+Advance payment required|অগ্রিম পেমেন্ট দিতে হবে
+Advance payment requested|অগ্রিম পেমেন্টের অনুরোধ করা হয়েছে
+Advance payment sent|অগ্রিম পেমেন্টের তথ্য পাঠানো হয়েছে
+Advance payment received|অগ্রিম পেমেন্ট পাওয়া নিশ্চিত হয়েছে
+Payment reference received|পেমেন্টের রেফারেন্স পাওয়া গেছে
+Your payment reference was sent to the owner. Receipt still needs to be verified.|আপনার পেমেন্টের রেফারেন্স মালিকের কাছে পাঠানো হয়েছে। টাকা পাওয়া এখনো যাচাই করা বাকি।
+Check your receiving account before confirming payment. A reference alone does not prove receipt.|পেমেন্ট নিশ্চিত করার আগে টাকা গ্রহণের হিসাবে যাচাই করুন। শুধু রেফারেন্স দিয়ে টাকা পাওয়া নিশ্চিত হয় না।
+Check My Bookings for the advance amount, receiving account and payment deadline.|অগ্রিমের পরিমাণ, টাকা পাঠানোর হিসাব ও সময়সীমা দেখতে আমার বুকিং খুলুন।
+The customer has been asked to pay the advance within the booking deadline.|গ্রাহককে বুকিংয়ের সময়সীমার মধ্যে অগ্রিম পেমেন্ট দিতে বলা হয়েছে।
+Receipt of the advance has been verified.|অগ্রিম পেমেন্ট পাওয়া যাচাই করা হয়েছে।
+Showing the listings loaded with this page. Refresh to check for updates.|এই পেজের সঙ্গে লোড হওয়া কমপ্লেক্সগুলো দেখানো হচ্ছে। নতুন তথ্য দেখতে পেজ রিফ্রেশ করুন।
+How to manage|পরিচালনার নির্দেশিকা
+Notifications|নোটিফিকেশন
+Mark all as read|সবগুলো পড়া হয়েছে
+Could not update notifications. Please try again.|নোটিফিকেশন আপডেট করা যায়নি। আবার চেষ্টা করুন।
+No notifications yet. New updates will appear here.|এখনো কোনো নোটিফিকেশন নেই। নতুন আপডেট এখানে দেখা যাবে।
+New booking request|নতুন বুকিং অনুরোধ
+Booking accepted|বুকিং অনুরোধ গ্রহণ করা হয়েছে
+Booking confirmed|বুকিং নিশ্চিত হয়েছে
+Booking cancelled|বুকিং বাতিল হয়েছে
+Booking rejected|বুকিং অনুরোধ প্রত্যাখ্যান করা হয়েছে
+Booking completed|বুকিং সম্পন্ন হয়েছে
+Advance payment updated|অগ্রিম পেমেন্টের অবস্থা পরিবর্তন হয়েছে
+Cancellation requested|বাতিলের অনুরোধ এসেছে
+Cancellation decision updated|বাতিলের অনুরোধের সিদ্ধান্ত পরিবর্তন হয়েছে
+New issue report|নতুন সমস্যার প্রতিবেদন
+Support report updated|সহায়তার প্রতিবেদনে আপডেট এসেছে
+New message or complaint|নতুন বার্তা বা অভিযোগ
+New customer review|গ্রাহকের নতুন রিভিউ
+Complex awaiting approval|কমপ্লেক্স অনুমোদনের অপেক্ষায়
+Complex approved|কমপ্লেক্স অনুমোদিত হয়েছে
+Complex approval removed|কমপ্লেক্সের অনুমোদন প্রত্যাহার করা হয়েছে
+Featured placement updated|কমপ্লেক্সের প্রচারের আবেদনে আপডেট এসেছে
 % platform commission|% প্ল্যাটফর্ম কমিশন
 (negative balance is credit).|(ঋণাত্মক ব্যালেন্স আপনার জমা অর্থ)।
 , is awaiting admin approval. It will appear here once approved.|, অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে। অনুমোদন পেলে এখানে দেখা যাবে।
@@ -769,7 +841,8 @@ Arrange any refund of money already paid directly with the owner. Platform commi
 Configured advance|নির্ধারিত অগ্রিম
 Configured payment window|পেমেন্টের নির্ধারিত সময়সীমা
 Confirm payment received|টাকা পাওয়া নিশ্চিত করুন
-Default: ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days. The advance never exceeds the booking total.|শুরুতে: অনুরোধ গ্রহণের ৬০ মিনিটের মধ্যে ৫০০ টাকা। ১০ মিনিট থেকে ৭ দিন সময় দেওয়া যাবে। অগ্রিম কখনো মোট বুকিং মূল্যের বেশি হবে না।
+For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. The default advance is ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days.|৳৫০০-এর কম বুকিং মূল্যে অগ্রিম হবে মূল্যের ৫০%। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। ডিফল্ট অগ্রিম ৳৫০০, অনুরোধ গ্রহণের ৬০ মিনিটের মধ্যে দিতে হবে। ১০ মিনিট থেকে ৭ দিন সময় বেছে নিন।
+For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.|৳৫০০-এর কম বুকিং মূল্যে অগ্রিম হবে মূল্যের ৫০%। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। অনুরোধ গ্রহণের পরেই অগ্রিম দিন।
 Enter the payment service name|পেমেন্ট সেবার নাম লিখুন
 Have you checked and received this advance payment?|আপনি কি যাচাই করে এই অগ্রিম টাকা পেয়েছেন?
 Manage advance payments|অগ্রিম পেমেন্ট পরিচালনা করুন
@@ -882,6 +955,8 @@ For phone bookings or maintenance|ফোনে বুকিং বা রক্�
 Commission is recorded after the required advance is confirmed or waived. Bookings without an advance follow normal acceptance.|প্রয়োজনীয় অগ্রিম পাওয়া নিশ্চিত হলে বা অগ্রিমের শর্ত তুলে নিলে কমিশন যোগ হয়। অগ্রিম ছাড়া বুকিংয়ে আগের মতো অনুমোদনের সময় কমিশন যোগ হয়।
 Regular field prices apply to open slots without a custom rate. Peak and custom slot rates stay unchanged, as do existing booking quotes.|আলাদা ভাড়া দেওয়া হয়নি এমন খালি স্লটে সাধারণ ভাড়া প্রযোজ্য। ব্যস্ত সময়ের ভাড়া, আলাদা স্লটের ভাড়া ও আগের বুকিংয়ের ভাড়া অপরিবর্তিত থাকে।
 An end time earlier than the start continues into the next day. Use 00:00 for midnight.|শেষের সময় শুরুর সময়ের আগে হলে তা পরের দিনে শেষ হবে। রাত ১২টার জন্য 00:00 দিন।
+Matching start and end times generate a full 24 hours, ending at that time the next day.|শুরু ও শেষের সময় একই হলে পুরো ২৪ ঘণ্টার স্লট তৈরি হবে, যা পরের দিন একই সময়ে শেষ হবে।
+Full-day schedule: 24 hours. Midnight to midnight includes the final slot ending at midnight.|পুরো দিনের সময়সূচি: ২৪ ঘণ্টা। রাত ১২টা থেকে পরের রাত ১২টা পর্যন্ত শেষ স্লটটিও তৈরি হবে।
 Overnight schedule: ends on the following calendar day. Slots after midnight appear under that new date.|এই সময়সূচি পরের দিনে শেষ হবে। রাত ১২টার পরের স্লটগুলো পরের তারিখে দেখাবে।
 Regular slot total|সাধারণ স্লটের মোট ভাড়া
 Use peak-hour pricing|ব্যস্ত সময়ে আলাদা ভাড়া দিন

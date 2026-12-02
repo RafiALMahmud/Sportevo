@@ -751,3 +751,25 @@ body { font-family: 'Manrope Variable', sans-serif; }
 @media (max-width: 374px) { .sport-nav-inner .sport-logo { width: 36px; height: 28px; }.sport-nav-inner .sport-wordmark { font-size: 18px; }.sport-nav-inner .sport-brand { gap: 6px; }.sport-nav-controls { gap: 6px; } }
 :root[data-theme="light"] .booking-guide-dialog { background: #f3faf5; color: #234f33; border-color: #7fa88d; }:root[data-theme="light"] .booking-guide-dialog h2 { color: #173f29; }
 @media (max-width: 599px) { .booking-guide-dialog-content { padding: 14px; }.booking-guide-dialog h2 { font-size: 20px; }.booking-guide-dialog footer > button { flex: 1; } }
+.notification-bell { position: relative; flex-shrink: 0; }
+.notification-toggle { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #365147; border-radius: 10px; color: #d8eee3; }
+.notification-count { position: absolute; top: -6px; right: -5px; min-width: 18px; border-radius: 20px; background: #ff927b; color: #17271e; font-size: 11px; font-weight: 800; padding: 1px 4px; }
+.notification-panel { position: absolute; right: 0; top: calc(100% + 12px); width: min(390px, calc(100vw - 24px)); background: #0b2118; color: #e4f4eb; border: 1px solid #426552; border-radius: 16px; box-shadow: 0 18px 60px #0008; padding: 14px; z-index: 80; white-space: normal; }
+.notification-panel header { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding-bottom: 10px; }
+.notification-panel h2 { font-weight: 800; }.notification-panel header button { font-size: 12px; text-decoration: underline; min-height: 36px; }.notification-panel button:disabled { opacity: .5; }
+.notification-list { max-height: min(55dvh, 460px); overflow-y: auto; overscroll-behavior: contain; }.notification-list > button { width: 100%; text-align: start; padding: 12px; display: grid; gap: 4px; border-bottom: 1px solid #365147; border-radius: 8px; }.notification-list strong { font-size: 14px; }.notification-list span,.notification-list time { font-size: 12px; opacity: .8; }.notification-unread { background: #164c36; border-left: 3px solid #ff927b; }.notification-close { min-height: 44px; width: 100%; margin-top: 8px; border: 1px solid #426552; border-radius: 8px; }
+.management-guide-steps { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 8px; }.management-guide-steps button { border: 1px solid #426552; border-radius: 10px; text-align: start; padding: 12px; min-height: 48px; }.management-guide-steps button[aria-pressed="true"] { background: #205c40; color: #fff; }.management-guide-steps span { font-weight: 800; margin-inline-end: 5px; }
+:root[data-theme="light"] .notification-panel { background: #f5fcf7; color: #183d29; border-color: #91b49d; }:root[data-theme="light"] .notification-toggle { color: #183d29; border-color: #91b49d; }:root[data-theme="light"] .notification-unread { background: #d6efdf; }
+@media(max-width: 1279px) { .notification-bell { position: static; }.notification-panel { position: absolute; right: 12px; top: 100%; }.notification-toggle { width: 34px; height: 34px; } }
+@media(max-width: 374px) { .sport-nav-inner { padding-inline: 10px; }.sport-nav-tools { gap: 4px; }.sport-nav-controls { gap: 4px; }.sport-nav-inner .sport-wordmark { font-size: 16px; }.sport-nav-inner .sport-logo { width: 30px; } }
+.complex-details-dialog { position: fixed; inset: 0; margin: auto; padding: 0; width: min(920px,calc(100vw - 32px)); max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #426552; border-radius: 18px; background: #0b2118; color: #e4f4eb; box-shadow: 0 24px 90px #0009; }
+.complex-details-dialog::backdrop { background: #020b07bd; backdrop-filter: blur(4px); }
+.complex-details-dialog-content { padding: 20px; }.complex-details-dialog-content > header { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 18px; }.complex-details-dialog-content > header h2 { font-size: 22px; font-weight: 800; }.complex-details-dialog-content > header button { min-width: 76px; min-height: 44px; border: 1px solid #5c7f68; border-radius: 10px; }.complex-details-dialog-content > .card { margin-top: 14px; }.complex-details-dialog-content .complex-details-inputs { min-width: 0; }
+:root[data-theme="light"] .complex-details-dialog { background: #f5fcf7; color: #183d29; border-color: #91b49d; }
+@media(max-width:599px) { .complex-details-dialog { width: calc(100vw - 16px); max-height: 94dvh; }.complex-details-dialog-content { padding: 12px; }.complex-details-dialog-content > header h2 { font-size: 18px; }.complex-details-dialog-content > .card { padding: 14px; } }
+
+/* Official stadium/pin logo includes its own SportEvo wordmark. */
+.sport-logo.sport-official-logo { width: 120px; height: 98px; object-fit: contain; }
+.sport-nav-inner .sport-logo.sport-official-logo { width: 96px; height: 78px; }
+@media(max-width:599px) { .sport-nav-inner .sport-logo.sport-official-logo { width: 78px; height: 64px; } }
+@media(max-width:374px) { .sport-nav-inner .sport-logo.sport-official-logo { width: 66px; height: 54px; } }

@@ -18,21 +18,22 @@ class SitemapController extends Controller
             ['loc' => $base.'/', 'changefreq' => 'daily', 'priority' => '1.0'],
             ['loc' => $base.'/turfs', 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => $base.'/how-to-book', 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => $base.'/login', 'changefreq' => 'monthly', 'priority' => '0.3'],
-            ['loc' => $base.'/register', 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 
         try {
-            Turf::where('is_approved', true)
+            Turf::with('fields')->where('is_approved', true)
                 ->whereHas('fields')
                 ->orderBy('id')
-                ->pluck('id')
-                ->each(function ($id) use (&$entries, $base) {
+                ->get()
+                ->each(function ($turf) use (&$entries, $base) {
                     $entries[] = [
-                        'loc' => $base.'/turfs/'.$id,
+                        'loc' => $base.'/turfs/'.$turf->id,
+                        'lastmod' => collect([$turf->updated_at, ...$turf->fields->pluck('updated_at')->all()])->filter()->max()?->toIso8601String(),
                         'changefreq' => 'weekly',
                         'priority' => '0.8',
                     ];
+                    foreach ($turf->fields as $field) $entries[] = ['loc' => $base.'/turfs/'.$turf->id.'/fields/'.$field->id,
+                        'lastmod' => $field->updated_at?->toIso8601String(), 'changefreq' => 'weekly', 'priority' => '0.7'];
                 });
         } catch (\Throwable $e) {
             // Database unavailable: still serve the static portion of the sitemap.
@@ -41,7 +42,7 @@ class SitemapController extends Controller
         $rows = collect($entries)->map(fn (array $entry) => implode('', [
             '  <url>',
             '<loc>'.e($entry['loc']).'</loc>',
-            '<lastmod>'.now()->toIso8601String().'</lastmod>',
+            isset($entry['lastmod']) ? '<lastmod>'.e($entry['lastmod']).'</lastmod>' : '',
             '<changefreq>'.$entry['changefreq'].'</changefreq>',
             '<priority>'.$entry['priority'].'</priority>',
             '</url>',
@@ -66,10 +67,26 @@ class SitemapController extends Controller
     public function robots(): Response
     {
         $base = rtrim(config('app.url'), '/');
+        $publicListingResources = [];
+        try {
+            foreach (Turf::where('is_approved', true)->whereHas('fields')->pluck('id') as $id) {
+                $publicListingResources[] = 'Allow: /api/turfs/'.$id.'$';
+                $publicListingResources[] = 'Allow: /api/turfs/'.$id.'/slots?';
+            }
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Static crawl policy remains available if the database is offline.
+        }
 
         $body = implode("\n", [
             'User-agent: *',
             'Disallow: /api/',
+            // Public resources needed to render indexable React pages.
+            // Everything else under /api remains disallowed.
+            'Allow: /api/turfs$',
+            'Allow: /api/turfs?',
+            'Allow: /api/sports$',
+            'Allow: /api/featured-complexes$',
+            ...$publicListingResources,
             'Disallow: /dashboard',
             'Disallow: /admin',
             'Disallow: /login',
@@ -87,7 +104,7 @@ class SitemapController extends Controller
 
         return response($body, 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=86400',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 }

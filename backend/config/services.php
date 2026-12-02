@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'translation' => ['provider' => env('DESCRIPTION_TRANSLATION_PROVIDER', 'mymemory'), 'key' => env('GOOGLE_TRANSLATE_API_KEY')],
 
     'places' => [
         'url' => env('PLACE_SEARCH_URL', 'https://photon.komoot.io/api/'),
