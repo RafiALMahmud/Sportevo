@@ -156,7 +156,14 @@ export default function TurfDetail() {
     </Card>
     <AboutComplex turf={turf} />
     <Card><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="text-lg font-semibold text-white">{t("Field schedule")}</h2><p className="text-sm text-zinc-500">{t("Your contact details stay private until the owner accepts.")}</p><p className="mt-2 text-sm text-zinc-400">{t('Slots stay visible: available, in process or already booked.')}</p></div><div className="w-full sm:w-52"><Input label={t("Date")} type="date" value={date} disabled={requesting} onChange={(e) => { setSlots([]); setDate(e.target.value) }} /></div></div>
-      {turf.advance_enabled && <p className="mt-3 text-sm text-emerald-300">{t('Configured advance')}: {money(turf.advance_amount)} · {t('Configured payment window')}: {t('{count} minutes', { count: turf.advance_window_minutes })}. {t('For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>}
+      {turf.advance_enabled && <div className="mt-4 rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-300">
+          <span>{t('Configured advance')}: <strong className="font-semibold text-emerald-200">{money(turf.advance_amount)}</strong></span>
+          <span aria-hidden="true" className="text-emerald-800">·</span>
+          <span>{t('Configured payment window')}: {t('{count} minutes', { count: turf.advance_window_minutes })}</span>
+        </div>
+        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">{t('For booking prices below ৳500, the advance is 50% of the price. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>
+      </div>}
       {!user && <p className="mt-3 text-sm text-zinc-400"><Link to="/login" className="text-emerald-400 underline">{t("Sign in as a customer")}</Link>{t(" to request a slot.")}</p>}
       {user && user.role !== 'user' && <p className="mt-3 text-sm text-zinc-400">{t("Booking requests require a customer account.")}</p>}
       {user?.role === 'user' && !user.phone && <p className="mt-3 text-sm text-amber-300">{t('A phone number is required to book.')} <Link className="underline" to="/profile">{t('Add your phone in My Profile')}</Link></p>}
