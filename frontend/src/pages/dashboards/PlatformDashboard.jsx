@@ -9,6 +9,8 @@ import FeaturedAdmin from '../../components/FeaturedAdmin'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import api from '../../api/client'
+import { downloadFile } from '../../utils/download'
+import { AddListingForm, LinkOwnerForm } from '../../components/ListingAdmin'
 import Badge from '../../components/Badge'
 import StatCard from '../../components/StatCard'
 import Spinner from '../../components/Spinner'
@@ -85,6 +87,17 @@ export default function PlatformDashboard() {
   const [turfFilters, setTurfFilters] = useState({ status: '', search: '' })
   const [turfPage, setTurfPage] = useState(1)
   const [commissionEdit, setCommissionEdit] = useState({})
+  const [exportingId, setExportingId] = useState(null)
+  const exportBookings = async complex => {
+    setExportingId(complex.id); setActionError('')
+    try {
+      await downloadFile(`/admin/turfs/${complex.id}/bookings-export`, `sportevo-bookings-complex-${complex.id}.xlsx`)
+    } catch {
+      setActionError(t('Could not create the Excel file. Please try again.'))
+    } finally {
+      setExportingId(null)
+    }
+  }
   const [walletFor, setWalletFor] = useState(null)
   const [walletData, setWalletData] = useState(null)
   const [settleAmount, setSettleAmount] = useState('')
@@ -760,6 +773,7 @@ export default function PlatformDashboard() {
 
       {activeTab === 'turfs' && (
         <div className="space-y-4">
+          <AddListingForm onCreated={() => loadTurfs()} />
           <Card>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Select
@@ -815,13 +829,15 @@ export default function PlatformDashboard() {
                       {complex.deleted_at && <span className="text-xs text-zinc-500">{t("Archived")}</span>}
                     </div>
                     <div className="mt-1 text-xs text-zinc-500">
-                      {complex.location}{t(" · owner ")}{complex.manager?.name} ({complex.manager?.email})
+                      {complex.turf_manager_id ? <>{complex.location}{t(" · owner ")}{complex.manager?.name} ({complex.manager?.email})</> : <>{complex.location}{complex.phone ? ' · ' + complex.phone : ''} · <span className="text-zinc-300">{t('Listing only · no owner')}</span></>}
                     </div>
                     <div className="mt-1 text-xs text-zinc-500">{t("Fields: ")}<span className="font-medium text-zinc-300">{complex.fields?.filter(f => !f.deleted_at).map((f) => f.name + ' ' + fieldRateLabel(f)).join(' · ') || t("No active fields")}</span>{t(" · owes platform")}{' '}
                       <span className="font-medium text-amber-300">{money(complex.wallet_balance)}</span>
                     </div>
+                    {complex.profile_url && <a className="mt-1 block break-all text-xs text-emerald-400 hover:underline" href={complex.profile_url} target="_blank" rel="noopener noreferrer">{complex.profile_url}</a>}
                     {complex.active_bookings_count > 0 && <p className="mt-2 text-xs text-amber-300">{formatNumber(complex.active_bookings_count)}{t(" pending or accepted booking(s). Resolve these before deleting the complex.")}</p>}
-                    {!complex.deleted_at && <AdvancePaymentAdminTools turfId={complex.id} />}
+                    {!complex.deleted_at && !complex.turf_manager_id && <LinkOwnerForm turf={complex} onLinked={data => { setMessage(data.message); loadTurfs() }} />}
+                    {!complex.deleted_at && complex.turf_manager_id && <AdvancePaymentAdminTools turfId={complex.id} />}
                     <details className="mt-3">
                       <summary className="cursor-pointer text-sm font-medium text-emerald-400">{t("Manage fields (")}{complex.deleted_at ? 0 : complex.fields_count ?? complex.fields?.filter(f => !f.deleted_at).length ?? 0}{t(" active)")}</summary>
                       <div className="mt-2 space-y-2">
@@ -854,6 +870,7 @@ export default function PlatformDashboard() {
                       disabled={!!complex.deleted_at || commissionEdit[complex.id] === undefined || commissionEdit[complex.id] === ''}
                     >{t("Set")}</Button>
                     <Button variant="secondary" onClick={() => openWallet(complex)}>{t("Wallet")}</Button>
+                    <Button variant="secondary" disabled={exportingId === complex.id} onClick={() => exportBookings(complex)}>{exportingId === complex.id ? t('Preparing Excel file…') : t('Bookings Excel (7 days)')}</Button>
                     {complex.active_bookings_count > 0 && <Button variant="secondary" onClick={() => showBookings(complex)}>{t("Resolve bookings")}</Button>}
                     {!complex.deleted_at && !complex.is_approved && (
                       <Button className="!px-3 !py-2 text-xs" onClick={() => approve(complex.id)}>{t("Approve")}</Button>

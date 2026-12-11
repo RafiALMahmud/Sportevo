@@ -22,6 +22,7 @@ const FieldSelection = lazy(() => import('./pages/FieldSelection'))
 const Reports = lazy(() => import('./pages/Reports'))
 const MyBookings = lazy(() => import('./pages/MyBookings'))
 const Profile = lazy(() => import('./pages/Profile'))
+const ComplexProfile = lazy(() => import('./pages/ComplexProfile'))
 import Home from './pages/Home'
 import Layout from './components/Layout'
 import Spinner from './components/Spinner'
@@ -72,6 +73,7 @@ export default function App() {
 
       <Route element={<Layout />}>
         <Route path="/explore" element={<MapSearch />} />
+        <Route path="/c/:slug" element={<ComplexProfile />} />
         <Route path="/how-to-book" element={<HowToBook />} />
         <Route path="/how-to-manage" element={<ProtectedRoute allowedRoles={['turf']}><HowToManage /></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />

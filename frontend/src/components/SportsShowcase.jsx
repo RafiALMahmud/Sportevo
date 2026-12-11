@@ -1,9 +1,9 @@
 import { useTranslation } from '../i18n/useTranslation'
 import { useEffect, useRef, useState } from 'react'
-import football from '../assets/sports/football-r9.webp'
-import cricket from '../assets/sports/cricket-ponting.webp'
-import tennis from '../assets/sports/tennis-federer.webp'
-import basketball from '../assets/sports/basketball-kobe.webp'
+import football from '../assets/sports/photos/football.webp'
+import cricket from '../assets/sports/photos/cricket.webp'
+import tennis from '../assets/sports/photos/tennis.webp'
+import basketball from '../assets/sports/photos/basketball.webp'
 import footballCard from '../assets/sports/football-card.webp'
 import cricketCard from '../assets/sports/cricket-card.webp'
 import tennisCard from '../assets/sports/tennis-card.webp'
@@ -17,10 +17,10 @@ const sportCards = [
 ]
 
 const sports = [
-  { id: 'football', title: 'Football', note: 'Bring your squad. Own the pitch.', image: football, alt: 'Artistic portrait of Ronaldo Nazário controlling a football under emerald and coral lights' },
-  { id: 'cricket', title: 'Cricket', note: 'Every over is a new opportunity.', image: cricket, alt: 'Artistic portrait of Ricky Ponting playing a cricket stroke in a teal kit under cinematic lights' },
-  { id: 'tennis', title: 'Tennis', note: 'Find your rhythm. Make your next serve.', image: tennis, alt: 'Artistic portrait of Roger Federer with a tennis racket under emerald and coral lights' },
-  { id: 'basketball', title: 'Basketball', note: 'Your team. Your court. Your next shot.', image: basketball, alt: 'Artistic portrait of Kobe Bryant dribbling beside a visible basketball hoop and net under emerald and coral lights' },
+  { id: 'football', title: 'Football', note: 'Bring your squad. Own the pitch.', image: football, alt: 'Footballer striking a ball toward the goal on a floodlit pitch at night' },
+  { id: 'cricket', title: 'Cricket', note: 'Every over is a new opportunity.', image: cricket, alt: 'Batter driving a cricket ball as dust flies off the bat' },
+  { id: 'tennis', title: 'Tennis', note: 'Find your rhythm. Make your next serve.', image: tennis, alt: 'Tennis player tossing the ball up to serve' },
+  { id: 'basketball', title: 'Basketball', note: 'Your team. Your court. Your next shot.', image: basketball, alt: 'Silhouetted basketball player dribbling across an indoor court' },
 ]
 
 export default function SportsShowcase() {
@@ -99,7 +99,7 @@ export default function SportsShowcase() {
         </div>)}</div>
       </div>
     </div>
-    <figure className={`showcase-scene cinematic-scene ${moving ? 'cinematic-moving' : ''}`} data-sport={sport.id} aria-label={t(sport.title) + ' ' + t('cinematic artwork')}>
+    <figure className={`showcase-scene cinematic-scene ${moving ? 'cinematic-moving' : ''}`} data-sport={sport.id} aria-label={t(sport.title) + ' ' + t('photo')}>
       {slide.previous !== null && <div className="artwork-exit" key={'exit-' + slide.revision} aria-hidden="true"><img src={sports[slide.previous].image} alt="" draggable={false} /></div>}
       <div className="artwork-entry" key={slide.revision}><img className="artwork-image" src={sport.image} alt={t(sport.alt)} loading="lazy" decoding="async" width="1000" height="1000" draggable={false} /></div>
       <div className="cinematic-vignette" aria-hidden="true" />

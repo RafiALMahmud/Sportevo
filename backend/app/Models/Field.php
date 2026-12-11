@@ -25,7 +25,7 @@ class Field extends Model
 
     public function photos()
     {
-        return $this->hasMany(TurfPhoto::class)->orderBy('sort_order');
+        return $this->hasMany(TurfPhoto::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function bookings()

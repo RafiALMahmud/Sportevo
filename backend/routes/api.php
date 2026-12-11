@@ -44,6 +44,7 @@ Route::middleware('throttle:browse')->group(function () {
     Route::get('/turfs', [TurfController::class, 'index']);
     Route::get('/turfs/map', [TurfController::class, 'map']);
     Route::get('/turfs/{turf}', [TurfController::class, 'show']);
+    Route::get('/complexes/{slug}', [TurfController::class, 'profile'])->where('slug', '[a-z0-9-]{1,120}');
     Route::get('/turfs/{turf}/slots', [TurfController::class, 'getSlots']);
 
     // Public sports list (for search & registration forms)
@@ -88,13 +89,15 @@ Route::middleware(['auth:sanctum', ValidateSessionVersion::class])->group(functi
         Route::post('/bookings', [BookingController::class, 'store']);
         Route::get('/bookings', [BookingController::class, 'myBookings']);
         Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel']);
-        Route::post('/turfs/{turf}/reviews', [ReviewController::class, 'store']);
+        Route::post('/turfs/{turf}/reviews', [ReviewController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('/turfs/{turf}/review-status', [ReviewController::class, 'status'])->middleware('throttle:30,1');
     });
 
     // Facility (Manager) routes
     Route::middleware('role:turf')->group(function () {
         Route::post('/turfs', [TurfController::class, 'store']);
         Route::get('/my-turf', [TurfController::class, 'myTurf']);
+        Route::get('/my-turf/bookings-export', [\App\Http\Controllers\Api\BookingExportController::class, 'owner'])->middleware('throttle:10,1');
         Route::put('/my-turf', [TurfController::class, 'updateMyTurf']);
         Route::post('/my-turf/translate-description', [TurfController::class, 'translateDescription'])->middleware('throttle:2,1');
         Route::post('/turfs/{turf}/slots', [TurfController::class, 'generateSlots']);
@@ -147,6 +150,8 @@ Route::middleware(['auth:sanctum', ValidateSessionVersion::class])->group(functi
         Route::post('/admin/emails/{emailDelivery}/retry', [OperationsController::class, 'retryEmail']);
         Route::get('/admin/stats', [AdminController::class, 'getStats']);
         Route::get('/admin/turfs', [AdminController::class, 'listTurfs']);
+        Route::post('/admin/listings', [AdminController::class, 'createListing']);
+        Route::post('/admin/turfs/{turf}/owner', [AdminController::class, 'linkOwner']);
         Route::post('/admin/turfs/{turf}/approve', [AdminController::class, 'approveTurf']);
         Route::post('/admin/turfs/{turf}/reject', [AdminController::class, 'rejectTurf']);
         Route::delete('/admin/turfs/{turf}', [AdminController::class, 'destroyTurf']);
@@ -162,6 +167,7 @@ Route::middleware(['auth:sanctum', ValidateSessionVersion::class])->group(functi
         Route::post('/admin/slots/{booking}/complete', [BookingController::class, 'complete']);
         Route::put('/admin/turfs/{turf}/commission', [AdminController::class, 'updateCommission']);
         Route::get('/admin/turfs/{turf}/wallet', [AdminController::class, 'wallet'])->withTrashed();
+        Route::get('/admin/turfs/{turf}/bookings-export', [\App\Http\Controllers\Api\BookingExportController::class, 'admin'])->withTrashed()->middleware('throttle:10,1');
         Route::post('/admin/turfs/{turf}/wallet/settlements', [AdminController::class, 'settleWallet'])->withTrashed();
     });
 });

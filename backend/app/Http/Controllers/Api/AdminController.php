@@ -86,7 +86,7 @@ class AdminController extends Controller
         DB::transaction(function () use ($turf) {
             $turf = Turf::whereKey($turf->id)->lockForUpdate()->firstOrFail();
             $turf->update(['is_approved' => true]);
-            TrackedMail::send($turf->manager->email, 'Complex approved', '<p>Your complex '.e($turf->name).' is approved and available for bookings.</p>');
+            TrackedMail::send($turf->manager?->email, 'Complex approved', '<p>Your complex '.e($turf->name).' is approved and available for bookings.</p>');
         });
 
         return response()->json([
@@ -100,13 +100,66 @@ class AdminController extends Controller
         DB::transaction(function () use ($turf) {
             $turf = Turf::whereKey($turf->id)->lockForUpdate()->firstOrFail();
             $turf->update(['is_approved' => false]);
-            TrackedMail::send($turf->manager->email, 'Complex approval declined', '<p>Your complex '.e($turf->name).' is not approved. Please contact the platform admins.</p>');
+            TrackedMail::send($turf->manager?->email, 'Complex approval declined', '<p>Your complex '.e($turf->name).' is not approved. Please contact the platform admins.</p>');
         });
 
         return response()->json([
             'message' => 'Complex registration rejected.',
             'turf' => $turf->fresh('manager:id,name,email,phone'),
         ]);
+    }
+
+    /**
+     * Add a listing-only complex from just a name and location. It is public at once
+     * but takes no online bookings until an owner account is linked.
+     */
+    public function createListing(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'location' => ['required', 'string', 'min:2', 'max:255'],
+            'phone' => ['nullable', 'string', 'min:7', 'max:20', 'regex:/^[+0-9][0-9 ()-]+$/'],
+            'sports' => ['sometimes', 'array', 'max:20'],
+            'sports.*' => ['integer', 'distinct', 'exists:sports,id'],
+        ] + \App\Services\ComplexLocation::rules());
+        $turf = DB::transaction(function () use ($request, $data) {
+            $turf = Turf::create(['name' => trim($data['name']), 'location' => trim($data['location']), 'phone' => ($data['phone'] ?? null) ?: null, 'email' => null,
+                'turf_manager_id' => null, 'is_approved' => true, 'price_per_slot' => 0, 'commission_rate' => 10,
+                'advance_enabled' => false] + \App\Services\ComplexLocation::attributes($request));
+            $turf->sports()->sync($data['sports'] ?? []);
+
+            return $turf;
+        });
+        \App\Services\ActivityLog::record('complex.listing_created', ['turf_id' => $turf->id]);
+
+        return response()->json(['message' => 'Listing added. It appears in search now; online booking starts after an owner is linked.',
+            'turf' => $turf->load('sports:id,name,slug')], 201);
+    }
+
+    /**
+     * Hand a listing-only complex to a registered owner account that has no complex yet.
+     */
+    public function linkOwner(Request $request, Turf $turf): JsonResponse
+    {
+        $data = $request->validate(['owner_email' => ['required', 'string', 'email:rfc', 'max:255']]);
+        $turf = DB::transaction(function () use ($turf, $data) {
+            $turf = Turf::whereKey($turf->id)->lockForUpdate()->firstOrFail();
+            abort_unless($turf->turf_manager_id === null, 409, 'This complex already has an owner.');
+            $owner = User::with('role')->whereEmail($data['owner_email'])->lockForUpdate()->first();
+            abort_unless($owner && $owner->hasRole('turf'), 422, 'No complex owner account uses that email. Ask the owner to register as a complex owner first.');
+            abort_if(Turf::withTrashed()->where('turf_manager_id', $owner->id)->exists(), 409, 'That owner already has a complex. Each owner account manages one complex.');
+            $turf->update(['turf_manager_id' => $owner->id, 'email' => $turf->email ?: $owner->email]);
+            $field = $turf->fields()->create(['name' => 'Main field', 'pricing_mode' => 'slot', 'price_per_slot' => 0]);
+            $sports = $turf->sports()->pluck('sports.id')->all();
+            $field->sports()->sync($sports);
+            TrackedMail::send($owner->email, 'Your complex is on SportEvo', '<p>'.e($turf->name).' is now linked to your account. Set your field price and generate slots to start taking bookings.</p>');
+
+            return $turf;
+        });
+        \App\Services\ActivityLog::record('complex.owner_linked', ['turf_id' => $turf->id, 'owner_id' => $turf->turf_manager_id]);
+
+        return response()->json(['message' => 'Owner linked. They can now set prices and open slots.',
+            'turf' => $turf->fresh(['manager:id,name,email,phone', 'sports:id,name,slug', 'fields'])]);
     }
 
     public function destroyTurf(Turf $turf): JsonResponse

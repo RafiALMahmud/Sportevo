@@ -14,7 +14,8 @@ class StoreReviewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'booking_id' => ['required', 'bail', 'integer', 'exists:bookings,id'],
+            // Listing-only venues take no bookings, so their reviews need none.
+            'booking_id' => [$this->route('turf')?->listing_only ? 'nullable' : 'required', 'bail', 'integer', 'exists:bookings,id'],
             'rating' => ['required', 'bail', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'bail', 'string', 'max:1500'],
         ];

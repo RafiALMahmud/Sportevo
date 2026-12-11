@@ -14,6 +14,7 @@ import Seo from '../components/Seo'
 import { useAuth } from '../context/AuthContext'
 import Navbar from '../components/Navbar'
 import ComplexCover from '../components/ComplexCover'
+import ListingCard from '../components/ListingCard'
 
 export default function Home() {
   const { t } = useTranslation()
@@ -107,7 +108,6 @@ export default function Home() {
           <p className="text-sm text-zinc-500">{formatNumber(turfs.length)}{t(" available")}</p>
         </div>
 
-        <SportsShowcase />
         <div className="map-actions home-map-actions"><Link to="/explore?near=1">{t('Find complexes near me')}</Link><Link to="/explore">{t('Explore on map')}</Link></div>
           <form
             id="complex-search"
@@ -162,7 +162,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {turfs.map((turf) => (
+            {turfs.map((turf) => turf.listing_only ? <ListingCard key={turf.id} turf={turf} /> : (
               <Link
                 key={turf.id}
                 to={`/turfs/${turf.id}`}
@@ -215,8 +215,9 @@ export default function Home() {
             ))}
           </div>
         )}
+        <div className="mt-10"><Link to="/turfs" className="sport-button sport-button-secondary">{t('Browse all complexes')}</Link></div>
+        <div className="mt-16"><SportsShowcase /></div>
       </section>
-      <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8"><Link to="/turfs" className="sport-button sport-button-secondary">{t('Browse all complexes')}</Link></div>
       <section id="how-it-works" className="sport-how mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="sport-section-label">{t("LESS PLANNING. MORE PLAYING.")}</p><h2>{t("Your next match, in three moves.")}</h2>
         <div className="sport-steps">{[

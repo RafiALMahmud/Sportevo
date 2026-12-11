@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import ListingCard from '../components/ListingCard'
 import { useTranslation } from '../i18n/useTranslation'
 import { currentPosition } from '../utils/google'
 import { complexRateLabel } from '../utils/fieldPricing'
@@ -99,13 +100,13 @@ export default function MapSearch() {
     <div className={view === 'map' ? 'map-results-layout' : ''}>
       <div className="map-panel" hidden={view !== 'map'}><ComplexMap center={center} bounds={bounds} points={pins} onArea={bounds => spatial(bounds)} onPoint={position => spatial({ ...position, radius_km: radius })} onPlace={place => { setLocation(''); spatial({ lat: place.lat, lng: place.lng, radius_km: radius }, true) }} onSelect={setSelected} />
         <p className="map-help">{t('Tap a pin to view a complex. Tap elsewhere to search nearby, or move the map and choose Search this area.')}</p>
-        {selected && <div className="map-selected-complex"><strong>{selected.name}</strong><p>{selected.location}</p><p>{complexRateLabel(selected)}</p><Link to={'/turfs/' + selected.id}>{t('View fields')}</Link></div>}
+        {selected && <div className="map-selected-complex"><strong>{selected.name}</strong><p>{selected.location}</p>{selected.listing_only ? (selected.phone ? <a href={'tel:' + selected.phone.replace(/[^+0-9]/g, '')}>{t('Call to book')}: {selected.phone}</a> : <p>{t('Not on SportEvo yet')}</p>) : <><p>{complexRateLabel(selected)}</p><Link to={'/turfs/' + selected.id}>{t('View fields')}</Link></>}</div>}
         {mapError && <Alert message={mapError} />}{truncated && <p>{t('Showing up to 300 pins. Zoom in and search this area for more detail.')}</p>}
       </div>
       <div className="map-results" aria-busy={loading}>
         {loading && <p role="status">{t('Loading…')}</p>}
         {!loading && !rows.length && <p>{t('No complexes found. Try adjusting your search.')}</p>}
-        {rows.map(turf => <Link className="map-complex-card" to={'/turfs/' + turf.id} key={turf.id}><h2>{turf.name}</h2><p>{turf.location}</p><strong>{complexRateLabel(turf)}</strong>{turf.distance_km != null && <span>{t('{count} km away', { count: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(turf.distance_km) })}</span>}<span>{t('View fields')}</span></Link>)}
+        {rows.map(turf => turf.listing_only ? <ListingCard key={turf.id} turf={turf} distance={turf.distance_km != null && <span className="mt-1 block text-xs text-zinc-500">{t('{count} km away', { count: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(turf.distance_km) })}</span>} /> : <Link className="map-complex-card" to={'/turfs/' + turf.id} key={turf.id}><h2>{turf.name}</h2><p>{turf.location}</p><strong>{complexRateLabel(turf)}</strong>{turf.distance_km != null && <span>{t('{count} km away', { count: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(turf.distance_km) })}</span>}<span>{t('View fields')}</span></Link>)}
         {lastPage > 1 && <div className="map-actions">{[-1, 1].map(direction => <button type="button" key={direction} disabled={loading || (direction < 0 ? page <= 1 : page >= lastPage)} onClick={() => { const next = new URLSearchParams(params); next.set('page', String(page + direction)); setParams(next) }}>{t(direction < 0 ? 'Previous' : 'Next')}</button>)}</div>}
       </div>
     </div>

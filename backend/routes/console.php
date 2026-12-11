@@ -12,6 +12,36 @@ Artisan::command('bookings:expire-advances', function () {
 })->purpose('Release accepted bookings whose advance payment deadline elapsed without a submitted reference');
 Schedule::command('bookings:expire-advances')->everyMinute()->withoutOverlapping();
 
+Artisan::command('listings:import {path=database/data/venue-listings.csv}', function (string $path) {
+    $file = fopen(base_path($path), 'r');
+    if (! $file) {
+        throw new RuntimeException('Cannot open '.$path);
+    }
+    $headers = fgetcsv($file);
+    $sports = App\Models\Sport::pluck('id', 'name');
+    $existing = App\Models\Turf::withTrashed()->pluck('name')->map(fn ($n) => mb_strtolower(trim($n)))->flip();
+    $created = $skipped = 0;
+    DB::transaction(function () use ($file, $headers, $sports, &$existing, &$created, &$skipped) {
+        while (($values = fgetcsv($file)) !== false) {
+            $row = array_combine($headers, $values);
+            $key = mb_strtolower(trim($row['name']));
+            if ($key === '' || isset($existing[$key])) {
+                $skipped++;
+                continue;
+            }
+            $turf = App\Models\Turf::create(['name' => trim($row['name']), 'location' => trim($row['address']) ?: trim($row['area']).', '.$row['city'],
+                'phone' => trim($row['phone']) ?: null, 'email' => null, 'turf_manager_id' => null, 'is_approved' => true,
+                'latitude' => $row['latitude'] !== '' ? (float) $row['latitude'] : null, 'longitude' => $row['longitude'] !== '' ? (float) $row['longitude'] : null,
+                'price_per_slot' => 0, 'commission_rate' => 10, 'advance_enabled' => false]);
+            $turf->sports()->sync(collect(explode('|', $row['sports']))->map(fn ($s) => $sports[trim($s)] ?? null)->filter()->values()->all());
+            $existing[$key] = true;
+            $created++;
+        }
+    });
+    fclose($file);
+    $this->info("{$created} listings created, {$skipped} skipped (already present).");
+})->purpose('Import listing-only venues (name, location, phone) from a CSV');
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

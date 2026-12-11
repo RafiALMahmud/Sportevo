@@ -12,8 +12,8 @@ trait HasEncryptedEmail
     {
         return Attribute::make(
             get: fn ($value) => $value === null ? null : Crypt::decryptString($value),
-            set: fn ($value) => ['email' => Crypt::encryptString(mb_strtolower(trim($value))),
-                'email_hash' => static::emailHash($value)]
+            set: fn ($value) => $value === null || trim($value) === '' ? ['email' => null, 'email_hash' => null]
+                : ['email' => Crypt::encryptString(mb_strtolower(trim($value))), 'email_hash' => static::emailHash($value)]
         );
     }
 

@@ -839,6 +839,63 @@ Advance payments & settings|অগ্রিম পেমেন্ট ও সে�
 Advance payments to review|যাচাইয়ের অপেক্ষায় থাকা অগ্রিম
 Arrange any refund of money already paid directly with the owner. Platform commission reversal does not refund your transfer.|আগে দেওয়া টাকা ফেরত পেতে সরাসরি মালিকের সঙ্গে যোগাযোগ করুন। প্ল্যাটফর্মের কমিশন সমন্বয় করলে আপনার পাঠানো টাকা ফেরত আসে না।
 Configured advance|নির্ধারিত অগ্রিম
+Booking price ৳500 or above: the configured advance applies, capped at the booking price. Pay only after acceptance.|বুকিং মূল্য ৳৫০০ বা তার বেশি: নির্ধারিত অগ্রিম প্রযোজ্য, তবে বুকিং মূল্যের বেশি নয়। অনুরোধ গ্রহণের পরেই অগ্রিম দিন।
+Booking price under ৳500: no advance payment required.|বুকিং মূল্য ৳৫০০-এর কম: কোনো অগ্রিম পেমেন্ট লাগবে না।
+Facilities|সুবিধাসমূহ
+Rate & review|রেটিং ও রিভিউ দিন
+Ratings & reviews|রেটিং ও রিভিউ
+ to rate and review this complex.| এই কমপ্লেক্সে রেটিং ও রিভিউ দিতে।
+Reviews are written by customer accounts.|রিভিউ শুধু গ্রাহক অ্যাকাউন্ট থেকে দেওয়া যায়।
+You can review this complex after you play here with a SportEvo booking.|SportEvo বুকিংয়ে এখানে খেলার পরে আপনি রিভিউ দিতে পারবেন।
+Write a review|রিভিউ লিখুন
+{count} stars|{count} স্টার
+Your review (optional)|আপনার রিভিউ (ঐচ্ছিক)
+Update review|রিভিউ আপডেট করুন
+Post review|রিভিউ দিন
+Your review is hidden by a moderator.|একজন মডারেটর আপনার রিভিউ লুকিয়ে রেখেছেন।
+Verified booking|যাচাইকৃত বুকিং
+Review saved.|রিভিউ সংরক্ষিত হয়েছে।
+Too many wrong codes. Request a new reset code.|অনেকবার ভুল কোড দেওয়া হয়েছে। নতুন রিসেট কোড চান।
+Too many wrong codes. Request a new verification code.|অনেকবার ভুল কোড দেওয়া হয়েছে। নতুন যাচাই কোড চান।
+Unavailable reason (optional)|বন্ধ রাখার কারণ (ঐচ্ছিক)
+That booking is no longer on this date. It may have been cancelled or moved.|ওই বুকিংটি এই তারিখে আর নেই। এটি বাতিল বা সরানো হয়ে থাকতে পারে।
+Welcome to SportEvo,|SportEvo-তে স্বাগতম,
+Book online only|শুধু অনলাইনে বুকযোগ্য
+Hide venues that are not on SportEvo yet|যেসব ভেন্যু এখনও SportEvo-তে নেই সেগুলো লুকান
+Run your complex|আপনার কমপ্লেক্স পরিচালনা
+Your listing|আপনার তালিকা
+Bookings report|বুকিং রিপোর্ট
+Excel · last 7 days|এক্সেল · গত ৭ দিন
+Preparing…|তৈরি হচ্ছে…
+Contact details|যোগাযোগের তথ্য
+About & facilities|পরিচিতি ও সুবিধা
+Description and what you offer|বিবরণ ও আপনার সুবিধাসমূহ
+Get featured|ফিচার্ড হন
+Need help?|সাহায্য দরকার?
+Profile link|প্রোফাইল লিংক
+Copy link|লিংক কপি করুন
+Copied|কপি হয়েছে
+Share on {value0}|{value0}-এ শেয়ার করুন
+More…|আরও…
+View fields & book|মাঠ দেখুন ও বুক করুন
+This complex is not listed on SportEvo.|এই কমপ্লেক্সটি SportEvo-তে তালিকাভুক্ত নেই।
+Unable to load this complex.|এই কমপ্লেক্সটি লোড করা যায়নি।
+Not on SportEvo yet|এখনও SportEvo-তে নেই
+Call to book|বুকিংয়ের জন্য কল করুন
+No public phone number yet|এখনও কোনো ফোন নম্বর নেই
+Add a listing|একটি তালিকা যোগ করুন
+Add a venue with just its name and location. It appears in search and near-me results; online booking starts after an owner is linked.|শুধু নাম ও ঠিকানা দিয়ে একটি ভেন্যু যোগ করুন। এটি সার্চ ও কাছাকাছি ফলাফলে দেখাবে; মালিক যুক্ত হলে অনলাইন বুকিং শুরু হবে।
+Venue name|ভেন্যুর নাম
+Phone (optional)|ফোন (ঐচ্ছিক)
+Add listing|তালিকা যোগ করুন
+Listing only · no owner|শুধু তালিকা · মালিক নেই
+Owner account email|মালিকের অ্যাকাউন্টের ইমেইল
+Link owner|মালিক যুক্ত করুন
+Bookings Excel (7 days)|বুকিং এক্সেল (৭ দিন)
+Download bookings (Excel)|বুকিং ডাউনলোড করুন (এক্সেল)
+Preparing Excel file…|এক্সেল ফাইল তৈরি হচ্ছে…
+Every booking from the last 7 days|গত ৭ দিনের সব বুকিং
+Could not create the Excel file. Please try again.|এক্সেল ফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।
 Configured payment window|পেমেন্টের নির্ধারিত সময়সীমা
 Confirm payment received|টাকা পাওয়া নিশ্চিত করুন
 For booking prices below ৳500, no advance is required. At ৳500 or above, the configured advance applies, capped at the booking price. The default advance is ৳500 within 60 minutes after acceptance. Choose 10 minutes to 7 days.|৳৫০০-এর কম বুকিং মূল্যে কোনো অগ্রিম দিতে হবে না। ৳৫০০ বা তার বেশি হলে নির্ধারিত অগ্রিম প্রযোজ্য হবে, তবে বুকিং মূল্যের বেশি নয়। ডিফল্ট অগ্রিম ৳৫০০, অনুরোধ গ্রহণের ৬০ মিনিটের মধ্যে দিতে হবে। ১০ মিনিট থেকে ৭ দিন সময় বেছে নিন।

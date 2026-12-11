@@ -162,7 +162,8 @@ export default function TurfDetail() {
           <span aria-hidden="true" className="text-emerald-800">·</span>
           <span>{t('Configured payment window')}: {t('{count} minutes', { count: turf.advance_window_minutes })}</span>
         </div>
-        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">{t('For booking prices below ৳500, no advance is required. At ৳500 or above, the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>
+        <p className="mt-1 text-sm text-emerald-300">{t('Booking price under ৳500: no advance payment required.')}</p>
+        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">{t('Booking price ৳500 or above: the configured advance applies, capped at the booking price. Pay only after acceptance.')}</p>
       </div>}
       {!user && <p className="mt-3 text-sm text-zinc-400"><Link to="/login" className="text-emerald-400 underline">{t("Sign in as a customer")}</Link>{t(" to request a slot.")}</p>}
       {user && user.role !== 'user' && <p className="mt-3 text-sm text-zinc-400">{t("Booking requests require a customer account.")}</p>}

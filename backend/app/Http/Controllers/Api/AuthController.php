@@ -21,11 +21,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
+    // Wrong guesses allowed per code, counted per account so new IP addresses gain nothing.
+    private const MAX_CODE_ATTEMPTS = 5;
+
+    private const MAX_CODE_EMAILS_PER_HOUR = 5;
+
     public function googleNonce(Request $request, GoogleIdentity $google): JsonResponse
     {
         return response()->json(['nonce' => $google->nonce($request)]);
@@ -159,15 +165,27 @@ class AuthController extends Controller
 
     public function verifyEmail(VerifyEmailRequest $request): JsonResponse
     {
-        $user = DB::transaction(function () use ($request) {
+        // Returns the user or an error message: aborting inside the transaction would roll back the wrong-guess count.
+        $result = DB::transaction(function () use ($request) {
             $user = User::with('role')->whereEmail($request->email)->lockForUpdate()->first();
-            abort_if(! $user || $user->email_verified_at || ! $user->verification_code ||
-                ! $user->verification_code_expires_at || $user->verification_code_expires_at->isPast() ||
-                ! Hash::check($request->code, $user->verification_code), 422, 'Invalid or expired verification code.');
-            $user->update(['email_verified_at' => now(), 'verification_code' => null, 'verification_code_expires_at' => null]);
+            if (! $user || $user->email_verified_at || ! $user->verification_code ||
+                ! $user->verification_code_expires_at || $user->verification_code_expires_at->isPast()) {
+                return 'Invalid or expired verification code.';
+            }
+            if (! Hash::check($request->code, $user->verification_code)) {
+                $attempts = $user->verification_code_attempts + 1;
+                // The final wrong guess cancels the code; the customer must request a new one.
+                $user->forceFill(['verification_code_attempts' => $attempts] + ($attempts >= self::MAX_CODE_ATTEMPTS
+                    ? ['verification_code' => null, 'verification_code_expires_at' => null] : []))->save();
+
+                return $attempts >= self::MAX_CODE_ATTEMPTS ? 'Too many wrong codes. Request a new verification code.' : 'Invalid or expired verification code.';
+            }
+            $user->update(['email_verified_at' => now(), 'verification_code' => null, 'verification_code_expires_at' => null, 'verification_code_attempts' => 0]);
 
             return $user;
         });
+        abort_if(is_string($result), 422, $result);
+        $user = $result;
 
         $token = $user->createToken('auth_token', [$user->role?->name], now()->addMinutes(45))->plainTextToken;
 
@@ -206,11 +224,13 @@ class AuthController extends Controller
             return response()->json(['message' => 'If that email exists, a reset code has been sent.'], 200);
         }
 
+        $this->limitCodeEmails('reset', $user);
         $code = $this->generateCode();
 
         $user->update([
             'password_reset_code' => Hash::make($code),
             'password_reset_code_expires_at' => now()->addMinutes(10),
+            'password_reset_code_attempts' => 0,
         ]);
 
         $this->sendMail(
@@ -225,12 +245,20 @@ class AuthController extends Controller
 
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
-        DB::transaction(function () use ($request) {
+        $error = DB::transaction(function () use ($request) {
             $user = User::whereEmail($request->email)->lockForUpdate()->first();
-            abort_if(! $user || ! $user->password_reset_code || ! $user->password_reset_code_expires_at ||
-                $user->password_reset_code_expires_at->isPast() ||
-                ! Hash::check($request->code, $user->password_reset_code), 422, 'Invalid or expired reset code.');
+            if (! $user || ! $user->password_reset_code || ! $user->password_reset_code_expires_at || $user->password_reset_code_expires_at->isPast()) {
+                return 'Invalid or expired reset code.';
+            }
+            if (! Hash::check($request->code, $user->password_reset_code)) {
+                $attempts = $user->password_reset_code_attempts + 1;
+                $user->forceFill(['password_reset_code_attempts' => $attempts] + ($attempts >= self::MAX_CODE_ATTEMPTS
+                    ? ['password_reset_code' => null, 'password_reset_code_expires_at' => null] : []))->save();
+
+                return $attempts >= self::MAX_CODE_ATTEMPTS ? 'Too many wrong codes. Request a new reset code.' : 'Invalid or expired reset code.';
+            }
             $user->update([
+                'password_reset_code_attempts' => 0,
                 'password' => Hash::make($request->password),
                 'password_reset_code' => null,
                 'password_reset_code_expires_at' => null,
@@ -242,7 +270,10 @@ class AuthController extends Controller
                 DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
             }
             TrackedMail::send($user->email, 'SportEvo password changed', '<p>Your password was changed. All previous sessions have been revoked.</p>');
+
+            return null;
         });
+        abort_if($error !== null, 422, $error);
         if ($request->hasSession()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
@@ -310,6 +341,9 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put('auth_version', (int) $user->auth_version);
         $request->session()->put('auth_last_activity_at', now()->timestamp);
+        // First sign-in ever? Remembered for this session so a page refresh keeps the same greeting.
+        $request->session()->put('first_login', $user->last_login_at === null);
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
     }
 
     private function sessionPayload(Request $request): array
@@ -323,6 +357,7 @@ class AuthController extends Controller
         return [
             'session_expires_at' => CarbonImmutable::createFromTimestampUTC($expires)->toIso8601String(),
             'session_idle_seconds_remaining' => max(0, $expires - now()->timestamp),
+            'first_login' => (bool) $request->session()->get('first_login', false),
         ];
     }
 
@@ -346,13 +381,28 @@ class AuthController extends Controller
         return (string) random_int(100000, 999999);
     }
 
+    /**
+     * At most 5 code emails per account per hour, so an attacker cannot keep requesting
+     * fresh codes (and fresh guesses) or flood the customer's inbox.
+     */
+    private function limitCodeEmails(string $type, User $user): void
+    {
+        $key = 'code-emails:'.$type.':'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, self::MAX_CODE_EMAILS_PER_HOUR)) {
+            abort(429, 'Too many codes requested. Try again in '.max(1, (int) ceil(RateLimiter::availableIn($key) / 60)).' minutes.');
+        }
+        RateLimiter::hit($key, 3600);
+    }
+
     private function issueVerificationCode(User $user): void
     {
+        $this->limitCodeEmails('verify', $user);
         $code = $this->generateCode();
 
         $user->update([
             'verification_code' => Hash::make($code),
             'verification_code_expires_at' => now()->addMinutes(15),
+            'verification_code_attempts' => 0,
         ]);
 
         $this->sendMail(

@@ -15,6 +15,44 @@ class Turf extends Model
 
     protected $hidden = ['email_hash', 'payment_number'];
 
+    // Listing-only complexes were added by an admin and have no owner account yet.
+    protected $appends = ['listing_only', 'profile_url'];
+
+    protected static function booted(): void
+    {
+        // Issue the share slug once; renaming a complex keeps its existing link working.
+        static::created(function (Turf $turf) {
+            if (! $turf->slug) {
+                $turf->forceFill(['slug' => static::uniqueSlug($turf->name, $turf->id)])->saveQuietly();
+            }
+        });
+    }
+
+    public static function uniqueSlug(?string $name, int $id): string
+    {
+        $base = mb_substr(\Illuminate\Support\Str::slug((string) $name), 0, 100) ?: 'complex-'.$id;
+        $taken = fn ($slug) => \Illuminate\Support\Facades\DB::table('turfs')->where('slug', $slug)->where('id', '!=', $id)->exists();
+
+        return $taken($base) ? $base.'-'.$id : $base;
+    }
+
+    public function getProfileUrlAttribute(): ?string
+    {
+        return $this->slug ? rtrim(config('app.url'), '/').'/c/'.$this->slug : null;
+    }
+
+    public function getListingOnlyAttribute(): bool
+    {
+        return $this->turf_manager_id === null;
+    }
+
+    // Public directory: complexes with bookable fields, plus admin-added listings.
+    public function scopePubliclyListed($query)
+    {
+        return $query->where('is_approved', true)
+            ->where(fn ($q) => $q->whereHas('fields')->orWhereNull('turf_manager_id'));
+    }
+
     use SoftDeletes;
 
     public function fields()
@@ -85,7 +123,9 @@ class Turf extends Model
     {
         return $this->hasMany(TurfPhoto::class)
             ->where(fn ($query) => $query->whereNull('field_id')->orWhereHas('field'))
-            ->orderBy('sort_order');
+            // Display picture = first photo of the first field. sort_order restarts per field,
+            // so order by field first; id breaks ties so the choice never flips between loads.
+            ->orderBy('field_id')->orderBy('sort_order')->orderBy('id');
     }
 
     public function reviews(): HasMany
