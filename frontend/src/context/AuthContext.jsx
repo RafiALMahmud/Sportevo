@@ -4,6 +4,9 @@ import useIdleSession from '../hooks/useIdleSession'
 
 const AuthContext = createContext(null)
 
+// first_login comes with the session, not the account: keep it on the user object for greetings.
+const withSession = data => (data.user ? { ...data.user, first_login: !!data.first_login } : data.user)
+
 function readStoredUser() {
   try {
     const stored = localStorage.getItem('user')
@@ -50,7 +53,7 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await api.get('/me')
       rememberDeadline(data)
-      persistUser(data.user)
+      persistUser(withSession(data))
     } catch {
       persistUser(null)
     } finally {
@@ -69,7 +72,7 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     const { data } = await api.post('/login', { email, password })
     rememberDeadline(data)
-    persistUser(data.user)
+    persistUser(withSession(data))
     return data
   }
 
@@ -81,24 +84,24 @@ export function AuthProvider({ children }) {
   const verifyEmail = async (email, code) => {
     const { data } = await api.post('/verify-email', { email, code })
     rememberDeadline(data)
-    persistUser(data.user)
+    persistUser(withSession(data))
     return data
   }
 
   const googleLogin = async credential => {
     const { data } = await api.post('/auth/google', { credential })
-    if (data.user) { rememberDeadline(data); persistUser(data.user) }
+    if (data.user) { rememberDeadline(data); persistUser(withSession(data)) }
     return data
   }
   const googleRegister = async payload => {
     const { data } = await api.post('/auth/google/register', payload)
     if (data.user.role === 'turf') data.user.needs_complex_registration = true
-    rememberDeadline(data); persistUser(data.user)
+    rememberDeadline(data); persistUser(withSession(data))
     return data
   }
   const connectGoogle = async credential => {
     const { data } = await api.post('/auth/google/link', { credential })
-    persistUser(data.user)
+    persistUser({ ...data.user, first_login: !!user?.first_login })
     return data
   }
 
@@ -123,7 +126,7 @@ export function AuthProvider({ children }) {
 
   const updateProfile = async (payload) => {
     const { data } = await api.patch('/profile', payload)
-    persistUser(data.user)
+    persistUser({ ...data.user, first_login: !!user?.first_login })
     return data
   }
 

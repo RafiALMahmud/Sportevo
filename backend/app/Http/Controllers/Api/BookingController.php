@@ -53,7 +53,7 @@ class BookingController extends Controller
                 ->whereIn('status', ['unavailable', 'pending', 'booked', 'completed'])->where('start_time', '<', $end)->where('end_time', '>', $start)->exists();
             abort_if($conflict, 409, 'This field is already reserved at that time.');
             $price = FieldPricing::forSlot($slot, $field);
-            $slot->update(['user_id' => $request->user()->id, 'status' => 'pending', 'price' => $price,
+            $slot->update(['user_id' => $request->user()->id, 'status' => 'pending', 'requested_at' => now(), 'price' => $price,
                 'commission_rate' => $turf->commission_rate, 'commission_amount' => null, 'decided_at' => null] + AdvancePayment::snapshot($turf, $price));
             $this->notifications->requested($slot);
 

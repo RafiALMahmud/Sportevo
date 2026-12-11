@@ -104,7 +104,7 @@ class WorkflowController extends Controller
                 self::archive($turf);
             }
             $deletion->update(['status' => $request->decision, 'decided_by' => $request->user()->id, 'decided_at' => now()]);
-            TrackedMail::send($turf->manager->email, 'Complex deletion decision', '<p>Your complex deletion request was '.e($request->decision).'.</p>');
+            TrackedMail::send($turf->manager?->email, 'Complex deletion decision', '<p>Your complex deletion request was '.e($request->decision).'.</p>');
         });
 
         return response()->json(['message' => 'Deletion decision recorded. History is retained.']);

@@ -3,6 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import api from '../api/client'
 import { useTranslation } from '../i18n/useTranslation'
 
+// Booking notifications open the exact slot. Older ones were saved without ?booking=, but their
+// reference (#ID) is the booking id, except for cancellation notices, which reference the request.
+function notificationTarget(payload) {
+  const url = payload?.url || '/dashboard'
+  if (!url.startsWith('/dashboard/turf/schedule') || url.includes('booking=')) return url
+  const id = /^#(\d+)$/.exec(payload.reference || '')?.[1]
+  return id && !String(payload.title || '').startsWith('Cancellation') ? url + '&booking=' + id : url
+}
+
 export default function NotificationBell() {
   const { t, n, locale } = useTranslation()
   const [data, setData] = useState({ unread: 0, items: [] })
@@ -37,7 +46,7 @@ export default function NotificationBell() {
       await api.post(item ? `/notifications/${item.id}/read` : '/notifications/read')
       setData(old => ({ unread: item ? Math.max(0, old.unread - (item.read_at ? 0 : 1)) : 0,
         items: old.items.map(i => !item || i.id === item.id ? { ...i, read_at: new Date().toISOString() } : i) }))
-      if (item) { setOpen(false); navigate(item.payload.url) }
+      if (item) { setOpen(false); navigate(notificationTarget(item.payload)) }
       setError(false)
     } catch { setError(true) }
     finally { setBusy(false) }

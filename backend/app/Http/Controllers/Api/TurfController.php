@@ -33,33 +33,75 @@ class TurfController extends Controller
     public function map(Request $request)
     {
         $rows = $this->browseQuery($request)->whereNotNull('latitude')->whereNotNull('longitude')->limit(301)->get();
-        return response()->json(['truncated' => $rows->count() > 300, 'data' => $rows->take(300)->map(fn ($turf) => [
-            'id' => $turf->id, 'name' => $turf->name, 'location' => $turf->location,
-            'latitude' => $turf->latitude, 'longitude' => $turf->longitude, 'distance_km' => $turf->distance_km,
+        return response()->json(['truncated' => $rows->count() > 300, 'data' => $rows->take(300)->map(fn ($turf) => ($turf->listing_only ? ['phone' => $turf->phone] : []) + [
+            'id' => $turf->id, 'name' => $turf->name, 'slug' => $turf->slug, 'location' => $turf->location,
+            'latitude' => $turf->latitude, 'longitude' => $turf->longitude, 'distance_km' => $turf->distance_km, 'listing_only' => $turf->listing_only,
+            'sports' => $turf->sports->map->only(['id', 'name', 'slug']),
             'fields' => $turf->fields->map(fn ($field) => $field->only(['id', 'name', 'pricing_mode', 'price_per_slot', 'price_per_hour'])),
         ])->values()]);
     }
 
+    // Spellings of the same city that people use interchangeably in addresses and searches.
+    private const PLACE_ALIASES = [['chattogram', 'chittagong', 'chottogram']];
+
+    /**
+     * The search term plus the same term with each alternative city spelling, so
+     * "Chittagong" finds complexes listed under "Chattogram" and the reverse.
+     */
+    public static function placeVariants(string $term): array
+    {
+        $term = trim($term);
+        $variants = [$term];
+        foreach (self::PLACE_ALIASES as $group) {
+            foreach ($group as $alias) {
+                if (mb_stripos($term, $alias) === false) {
+                    continue;
+                }
+                foreach ($group as $other) {
+                    $variants[] = preg_replace('/'.preg_quote($alias, '/').'/iu', $other, $term);
+                }
+            }
+        }
+
+        return array_values(array_unique($variants));
+    }
+
     private function browseQuery(Request $request)
     {
-        $request->validate(['search' => ['sometimes', 'nullable', 'string', 'max:255'], 'location' => ['sometimes', 'nullable', 'string', 'max:255']]);
-        $query = Turf::with(['fields.sports', 'photos' => fn ($q) => $q->limit(1)])->where('is_approved', true)->whereHas('fields')
+        $request->validate(['search' => ['sometimes', 'nullable', 'string', 'max:255'], 'location' => ['sometimes', 'nullable', 'string', 'max:255'], 'bookable' => ['sometimes', 'boolean']]);
+        $query = Turf::with(['fields.sports', 'sports:id,name,slug', 'photos' => fn ($q) => $q->limit(1)])->publiclyListed()
             ->withCount(['reviews' => fn ($q) => $q->where('is_hidden', false)])
             ->withAvg(['reviews' => fn ($q) => $q->where('is_hidden', false)], 'rating');
         if ($request->filled('search')) {
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$request->search}%")->orWhere('location', 'like', "%{$request->search}%"));
+            $terms = self::placeVariants($request->string('search')->toString());
+            $query->where(function ($q) use ($terms) {
+                foreach ($terms as $term) {
+                    $q->orWhere('name', 'like', "%{$term}%")->orWhere('location', 'like', "%{$term}%");
+                }
+            });
         }
         if ($request->filled('sport')) {
             $request->validate(['sport' => ['string', 'max:80']]);
             $sport = FieldSports::canonicalName($request->string('sport')->toString());
-            $query->whereHas('fields.sports', fn ($q) => $q->where('slug', $sport)->orWhere('name', $sport));
+            $match = fn ($q) => $q->where('slug', $sport)->orWhere('name', $sport);
+            $query->where(fn ($q) => $q->whereHas('fields.sports', $match)->orWhereHas('sports', $match));
         }
         if ($request->filled('sport_name')) {
             $request->validate(['sport_name' => ['string', 'max:80']]);
-            $query->whereHas('fields.sports', fn ($q) => $q->where('name', 'like', '%'.FieldSports::canonicalName($request->input('sport_name')).'%'));
+            $match = fn ($q) => $q->where('name', 'like', '%'.FieldSports::canonicalName($request->input('sport_name')).'%');
+            $query->where(fn ($q) => $q->whereHas('fields.sports', $match)->orWhereHas('sports', $match));
         }
         if ($request->filled('location')) {
-            $query->where('location', 'like', "%{$request->location}%");
+            $terms = self::placeVariants($request->string('location')->toString());
+            $query->where(fn ($q) => collect($terms)->each(fn ($term) => $q->orWhere('location', 'like', "%{$term}%")));
+        }
+        if ($request->boolean('bookable')) {
+            // "Book online only": complexes with an owner and at least one field.
+            $query->whereNotNull('turf_manager_id')->whereHas('fields');
+        }
+        if (! $request->filled('lat')) {
+            // Bookable complexes first; near-me searches stay ordered purely by distance.
+            $query->orderByRaw('CASE WHEN turfs.turf_manager_id IS NULL THEN 1 ELSE 0 END');
         }
 
         ComplexLocation::filter($query, $request);
@@ -70,10 +112,38 @@ class TurfController extends Controller
     {
         abort_unless($turf->is_approved && $turf->fields()->exists(), 404);
 
-        return response()->json(['turf' => $turf->load(['fields.sports', 'fields.photos', 'photos',
+        return response()->json(['turf' => $turf->load(['fields.sports', 'fields.photos', 'photos', 'sports:id,name,slug',
             'reviews' => fn ($q) => $q->where('is_hidden', false)->with('user:id,name')->latest()->take(20)])
             ->loadCount(['reviews' => fn ($q) => $q->where('is_hidden', false)])
             ->loadAvg(['reviews' => fn ($q) => $q->where('is_hidden', false)], 'rating')]);
+    }
+
+    // Shareable public profile (sportevo.games/c/{slug}) for every listed complex, including listing-only venues.
+    public function profile(string $slug)
+    {
+        $turf = Turf::publiclyListed()->where('slug', $slug)
+            ->with(['fields.sports:id,name,slug', 'sports:id,name,slug', 'photos' => fn ($q) => $q->limit(1)])
+            ->withCount(['reviews' => fn ($q) => $q->where('is_hidden', false)])
+            ->withAvg(['reviews' => fn ($q) => $q->where('is_hidden', false)], 'rating')->firstOrFail();
+        $reviews = $turf->reviews()->where('is_hidden', false)->with('user:id,name')->latest()->take(30)->get()
+            ->map(fn ($review) => ['id' => $review->id, 'rating' => $review->rating, 'comment' => $review->comment,
+                'name' => $review->user?->name ?: 'Customer', 'verified_booking' => $review->booking_id !== null, 'created_at' => $review->created_at]);
+
+        return response()->json(['profile' => self::profileData($turf) + ['reviews' => $reviews]]);
+    }
+
+    public static function profileData(Turf $turf): array
+    {
+        $sports = $turf->fields->flatMap->sports->concat($turf->sports)->unique('id')->values()->map->only(['id', 'name', 'slug']);
+        $bookable = ! $turf->listing_only && $turf->fields->isNotEmpty();
+
+        return ['id' => $turf->id, 'name' => $turf->name, 'slug' => $turf->slug, 'profile_url' => $turf->profile_url,
+            'location' => $turf->location, 'latitude' => $turf->latitude, 'longitude' => $turf->longitude,
+            'phone' => $turf->phone, 'listing_only' => $turf->listing_only, 'sports' => $sports,
+            'photo' => $turf->photos->first()?->url, 'description_en' => $turf->description_en, 'description_bn' => $turf->description_bn,
+            'facilities' => $turf->facilities ?? [], 'fields_count' => $turf->fields->count(),
+            'rating' => $turf->reviews_avg_rating ? round((float) $turf->reviews_avg_rating, 1) : null, 'reviews_count' => (int) $turf->reviews_count,
+            'book_path' => $bookable ? '/turfs/'.$turf->id : null];
     }
 
     public function store(StoreTurfRequest $request)
@@ -195,7 +265,8 @@ class TurfController extends Controller
         $request->validate([
             'available' => ['required', 'boolean'],
             'unavailable_type' => ['sometimes', 'string', Rule::in(['unavailable', 'offline_booking'])],
-            'reason' => [Rule::requiredIf(fn () => ! $request->boolean('available') && $request->input('unavailable_type', 'unavailable') !== 'offline_booking'), 'nullable', 'string', 'max:500'],
+            // The reason is optional for both closures and offline bookings.
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
         $slot = DB::transaction(function () use ($request, $turf, $booking) {
             Turf::whereKey($turf->id)->lockForUpdate()->firstOrFail();

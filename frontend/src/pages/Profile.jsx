@@ -10,6 +10,7 @@ import Spinner from '../components/Spinner'
 import GoogleSignIn from '../components/GoogleSignIn'
 import LocationPicker from '../components/LocationPicker'
 import { Alert, Button, Card, Input } from '../components/ui'
+import ShareProfile from '../components/ShareProfile'
 
 const roles = { user: 'Customer', turf: 'Complex owner', admin: 'Admin', superadmin: 'Superadmin' }
 
@@ -44,14 +45,14 @@ function ComplexProfile() {
     {error && <Alert message={error} />}{message && <Alert type="success" message={message} />}
     {!turf ? <Card><h2 className="text-lg font-semibold">{t("Your sports complex")}</h2><p className="mt-2 text-zinc-400">{t("Create your complex and its first field, including photos, from your dashboard.")}</p><Link to="/dashboard/turf" className="mt-3 inline-block text-emerald-400">{t("Create complex & first field →")}</Link></Card>
       : turf.deleted_at ? <Card><h2 className="text-lg font-semibold">{turf.name}{t(" · archived")}</h2><p className="mt-2 text-zinc-400">{t("Your complex history is retained. Contact an admin to manage this owner account.")}</p></Card> : <>
-        <Card><h2 className="text-lg font-semibold">{t("Complex details")}</h2><p className="mt-1 text-sm text-zinc-400">{t("These contact details belong to your sports complex.")}</p><form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); save('put', '/my-turf', Object.fromEntries(new FormData(e.currentTarget))) }}>
+        <Card><h2 className="text-lg font-semibold">{t("Complex details")}</h2><p className="mt-1 text-sm text-zinc-400">{t("These contact details belong to your sports complex.")}</p>{turf.profile_url && turf.is_approved && <div className="mt-4"><ShareProfile url={turf.profile_url} name={turf.name} /></div>}<form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); save('put', '/my-turf', Object.fromEntries(new FormData(e.currentTarget))) }}>
           {['name', 'email', 'phone', 'location'].map((key) => <Input key={key + (turf[key] || '')} name={key} label={key === 'name' ? t("Complex name") : key.charAt(0).toUpperCase() + key.slice(1)} defaultValue={turf[key] || ''} required={key !== 'phone'} type={key === 'email' ? 'email' : 'text'} disabled={busy} />)}<Button loading={busy} type="submit">{t("Save complex details")}</Button>
           <LocationPicker latitude={coordinates?.latitude ?? turf.latitude ?? ''} longitude={coordinates?.longitude ?? turf.longitude ?? ''} onChange={setCoordinates} disabled={busy} />
         </form></Card>
-        <Card><h2 className="text-lg font-semibold">{t("Request complex deletion")}</h2><p className="my-2 text-sm text-zinc-400">{t("Only admins can delete a complex and manage its owner account. Resolve open bookings first. Booking, wallet and activity history is retained.")}</p>
+        <details className="danger-zone" open={!!turf.deletion_request && turf.deletion_request.status !== 'rejected'}><summary><span>{t('Danger zone')}</span><small>{t('Request complex deletion')}</small></summary><Card><h2 className="text-lg font-semibold">{t("Request complex deletion")}</h2><p className="my-2 text-sm text-zinc-400">{t("Only admins can delete a complex and manage its owner account. Resolve open bookings first. Booking, wallet and activity history is retained.")}</p>
           {turf.deletion_request && <p className="mb-3 text-amber-300">{t("Request status: ")}{t(turf.deletion_request.status)}</p>}
           {(!turf.deletion_request || turf.deletion_request.status === 'rejected') && <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (confirm(t("Send a complex deletion request to admins?"))) save('post', `/turfs/${turf.id}/deletion-request`, { reason }) }}><Input label={t("Reason")} required maxLength={1500} value={reason} disabled={busy} onChange={(e) => setReason(e.target.value)} /><Button loading={busy} variant="danger" type="submit">{t("Request deletion")}</Button></form>}
-        </Card>
+        </Card></details>
       </>}
   </div>
 }

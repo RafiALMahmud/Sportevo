@@ -16,6 +16,8 @@
     <meta data-rh="true" property="og:url" content="{{ $seo['canonical'] ?? url()->current() }}" />
     <meta data-rh="true" property="og:type" content="website" />
     <meta data-rh="true" property="og:site_name" content="SportEvo" />
+    @if (! empty($seo['image']))<meta data-rh="true" property="og:image" content="{{ $seo['image'] }}" />
+    <meta data-rh="true" name="twitter:card" content="summary_large_image" />@endif
     <style>
       body{margin:0}
       .sportevo-initial{box-sizing:border-box;min-height:100svh;margin:0;background:radial-gradient(ellipse at 90% 10%,#164833 0,transparent 55%),#07150f;color:#e8f6ed;font-family:Manrope,system-ui,sans-serif;padding:28px max(24px,calc((100vw - 1200px)/2));line-height:1.65}

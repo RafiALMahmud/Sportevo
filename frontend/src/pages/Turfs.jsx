@@ -9,6 +9,7 @@ import Seo from '../components/Seo'
 import { Card, Input, Select, Alert } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import ComplexCover from '../components/ComplexCover'
+import ListingCard from '../components/ListingCard'
 
 function initialDirectory() {
   try {
@@ -31,7 +32,7 @@ function ComplexResults() {
   const [sports, setSports] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [filters] = useState(() => ({ search: params.get('search') || '', sport: params.get('sport_name') ? '' : params.get('sport') || '', sport_name: params.get('sport_name') || '', location: params.get('location') || '' }))
+  const [filters] = useState(() => ({ search: params.get('search') || '', sport: params.get('sport_name') ? '' : params.get('sport') || '', sport_name: params.get('sport_name') || '', location: params.get('location') || '', ...(params.get('bookable') === '1' ? { bookable: 1 } : {}) }))
   const [search, setSearch] = useState(filters.search)
   const [sport, setSport] = useState(filters.sport_name ? '__other' : filters.sport)
   const [otherSport, setOtherSport] = useState(filters.sport_name)
@@ -74,6 +75,15 @@ function ComplexResults() {
     for (const [key, value] of Object.entries({ search: search.trim(), sport: sport === '__other' ? '' : sport, sport_name: sport === '__other' ? otherSport.trim() : '', location: location.trim() })) {
       if (value) updated.set(key, value)
     }
+    if (filters.bookable) updated.set('bookable', '1')
+    setParams(updated)
+  }
+  // Applies at once and keeps the other filters; resets to page 1.
+  const toggleBookable = event => {
+    const updated = new URLSearchParams(params)
+    updated.delete('page')
+    if (event.target.checked) updated.set('bookable', '1')
+    else updated.delete('bookable')
     setParams(updated)
   }
 
@@ -126,6 +136,11 @@ function ComplexResults() {
             className="btn-glow rounded-lg bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-2 text-sm font-medium text-white transition hover:from-emerald-600 hover:to-teal-600"
           >{t("Search")}</button>
         </form>
+        <label className="bookable-toggle">
+          <input type="checkbox" checked={!!filters.bookable} onChange={toggleBookable} />
+          <span>{t('Book online only')}</span>
+          <small>{t('Hide venues that are not on SportEvo yet')}</small>
+        </label>
       </Card>
 
       {error && <Alert type="error" message={turfs.length ? t('Showing the listings loaded with this page. Refresh to check for updates.') : error} />}
@@ -136,12 +151,12 @@ function ComplexResults() {
         </div>
       ) : !error && turfs.length === 0 ? (
         <Card className="p-12 text-center">
-          <p className="text-zinc-400">{filters.search || filters.sport || filters.location ? t("No complexes found. Try adjusting your search.") : t("No approved complexes are available yet. Newly registered complexes appear after admin approval.")}</p>
+          <p className="text-zinc-400">{filters.search || filters.sport || filters.location || filters.bookable ? t("No complexes found. Try adjusting your search.") : t("No approved complexes are available yet. Newly registered complexes appear after admin approval.")}</p>
         </Card>
       ) : (
         <>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {turfs.map((turf) => (
+            {turfs.map((turf) => turf.listing_only ? <ListingCard key={turf.id} turf={turf} /> : (
               <Link key={turf.id} to={`/turfs/${turf.id}`} className="card group overflow-hidden">
                 <ComplexCover src={turf.photos?.[0]?.url} name={turf.name} />
                 <div className="p-5">

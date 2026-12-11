@@ -172,8 +172,14 @@ class ComplexWorkflowTest extends TestCase
         $turf = $this->complex($owner);
         $slot = $this->slot($this->field($turf));
         $url = '/api/turfs/'.$turf->id.'/slots/'.$slot->id.'/availability';
-        $this->actingAs($owner)->patchJson($url, ['available' => false])->assertUnprocessable();
-        $this->patchJson($url, ['available' => false, 'reason' => '   '])->assertUnprocessable();
+        // A reason is optional: a slot can be closed with none, or with only spaces (stored as no reason).
+        $this->actingAs($owner)->patchJson($url, ['available' => false])->assertOk();
+        $this->assertSame('unavailable', $slot->fresh()->status);
+        $this->assertNull($slot->fresh()->unavailable_reason);
+        $this->patchJson($url, ['available' => true])->assertOk();
+        $this->patchJson($url, ['available' => false, 'reason' => '   '])->assertOk();
+        $this->assertNull($slot->fresh()->unavailable_reason);
+        $this->patchJson($url, ['available' => true])->assertOk();
         $this->patchJson($url, ['available' => false, 'reason' => str_repeat('x', 501)])->assertUnprocessable();
         $this->patchJson($url, ['available' => 'invalid', 'reason' => 'Offline'])->assertUnprocessable();
         $this->patchJson($url, ['available' => true])->assertStatus(409);

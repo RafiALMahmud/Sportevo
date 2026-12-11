@@ -35,6 +35,11 @@ class SitemapController extends Controller
                     foreach ($turf->fields as $field) $entries[] = ['loc' => $base.'/turfs/'.$turf->id.'/fields/'.$field->id,
                         'lastmod' => $field->updated_at?->toIso8601String(), 'changefreq' => 'weekly', 'priority' => '0.7'];
                 });
+            // Shareable profile pages for every listed complex, including listing-only venues.
+            Turf::publiclyListed()->whereNotNull('slug')->orderBy('id')->get(['id', 'slug', 'updated_at'])
+                ->each(function ($turf) use (&$entries, $base) {
+                    $entries[] = ['loc' => $base.'/c/'.$turf->slug, 'lastmod' => $turf->updated_at?->toIso8601String(), 'changefreq' => 'weekly', 'priority' => '0.8'];
+                });
         } catch (\Throwable $e) {
             // Database unavailable: still serve the static portion of the sitemap.
         }
@@ -85,6 +90,7 @@ class SitemapController extends Controller
             'Allow: /api/turfs$',
             'Allow: /api/turfs?',
             'Allow: /api/sports$',
+            'Allow: /api/complexes/',
             'Allow: /api/featured-complexes$',
             ...$publicListingResources,
             'Disallow: /dashboard',

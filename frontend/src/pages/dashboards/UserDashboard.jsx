@@ -51,7 +51,7 @@ export default function UserDashboard() {
       <Seo title={t("My Dashboard")} description={t("Your bookings, requests and activity.")} path="/dashboard/user" noIndex />
       <Link to="/reports" className="inline-block rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-900">{t("Report an issue to admin")}</Link>
       <div>
-        <h1 className="text-2xl font-bold text-white">{t("Welcome back, ")}{user.name}!</h1>
+        <h1 className="text-2xl font-bold text-white">{user.first_login ? t("Welcome to SportEvo, ") : t("Welcome back, ")}{user.name}!</h1>
         <p className="mt-1 text-zinc-500">{t("Here's your booking overview.")}</p>
       </div>
 

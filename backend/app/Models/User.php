@@ -64,6 +64,8 @@ class User extends Authenticatable
         'verification_code_expires_at',
         'password_reset_code',
         'password_reset_code_expires_at',
+        'verification_code_attempts',
+        'password_reset_code_attempts',
         'auth_version',
     ];
 
@@ -77,6 +79,8 @@ class User extends Authenticatable
         'verification_code_expires_at',
         'password_reset_code',
         'password_reset_code_expires_at',
+        'verification_code_attempts',
+        'password_reset_code_attempts',
     ];
 
     protected function casts(): array
@@ -85,6 +89,7 @@ class User extends Authenticatable
             'google_subject' => 'encrypted',
             'name' => 'encrypted',
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
             'phone' => 'encrypted',
             'verification_code_expires_at' => 'datetime',

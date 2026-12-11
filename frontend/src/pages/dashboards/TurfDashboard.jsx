@@ -3,6 +3,8 @@ import { money } from '../../utils/money'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../api/client'
+import { downloadFile } from '../../utils/download'
+import ShareProfile from '../../components/ShareProfile'
 import { useAuth } from '../../context/AuthContext'
 import { formError, withPhotos } from '../../api/forms'
 import PhotoPicker from '../../components/PhotoPicker'
@@ -34,6 +36,17 @@ export default function TurfDashboard() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const downloadBookings = async () => {
+    setExporting(true); setError('')
+    try {
+      await downloadFile('/my-turf/bookings-export', 'sportevo-bookings.xlsx')
+    } catch {
+      setError(t('Could not create the Excel file. Please try again.'))
+    } finally {
+      setExporting(false)
+    }
+  }
   const [selected, setSelected] = useState('')
   const [fieldForm, setFieldForm] = useState(emptyField)
   const [newField, setNewField] = useState(emptyField)
@@ -74,15 +87,20 @@ export default function TurfDashboard() {
   if (turf?.deleted_at) return <div className="space-y-4"><Link to="/reports" className="inline-block rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-900">{t("Report an issue to admin")}</Link><h1 className="text-2xl text-white">{turf.name}{t(" · archived")}</h1><Alert type="info" message="An admin deleted this complex. Its history and wallet remain available. Use a new owner account for another complex." /><Card><h2>{t("Platform commission: ")}{turf.commission_rate}%</h2><p>{t("Wallet owed: ")}{money(data.wallet?.balance)}{t(" (negative balance is credit).")}</p>{data.wallet?.entries?.map((w) => <p key={w.id}>{t(w.type)} · {money(w.amount)} · {w.note}</p>)}{data.wallet?.refunds?.map((w) => <p key={'r' + w.id}>{t("Commission reversal · booking #")}{w.booking_id} · {money(w.amount)}</p>)}</Card></div>
   return <div className="owner-management space-y-6">
     <Seo title={t("Complex owner dashboard")} path="/dashboard/turf" noIndex />
-    <Link to="/reports" className="inline-block rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-900">{t("Report an issue to admin")}</Link>
     <h1 className="text-2xl font-bold text-white">{turf?.name || t("Register your sports complex")}</h1>
-    {turf && <><p className="owner-page-hint">{t('Open only the section you need. Your bookings stay on the schedule page.')}</p><div className="owner-quick-actions">
-      <Link to={`/dashboard/turf/schedule?field_id=${selected}`}><OwnerIcon name="calendar" /><span><strong>{t('Slots & bookings')}</strong><small>{t('Create slots or change a time')}</small></span></Link>
-      <Link to="/dashboard/turf/payments"><OwnerIcon name="price" /><span><strong>{t('Advance payments')}</strong><small>{t('Check payments and payment numbers')}</small></span></Link>
-      <Link to="/dashboard/turf/featured"><OwnerIcon name="field" /><span><strong>{t('Feature your complex')}</strong><small>{t('Promote on the homepage')}</small></span></Link>
-      <Link to="/profile"><OwnerIcon name="settings" /><span><strong>{t('Complex contact details')}</strong><small>{t('Name, phone and address')}</small></span></Link>
-      <ComplexDetailsPopup><OwnerIcon name="field" /><span><strong>{t('Description & facilities')}</strong><small>{t('About your complex and available facilities')}</small></span></ComplexDetailsPopup>
-    </div></>}
+    {turf && <><p className="owner-page-hint">{t('Open only the section you need. Your bookings stay on the schedule page.')}</p>
+      <section className="owner-action-group" aria-labelledby="owner-run-heading"><h2 id="owner-run-heading">{t('Run your complex')}</h2><div className="owner-quick-actions">
+        <Link to={`/dashboard/turf/schedule?field_id=${selected}`}><OwnerIcon name="calendar" /><span><strong>{t('Slots & bookings')}</strong><small>{t('Create slots or change a time')}</small></span></Link>
+        <Link to="/dashboard/turf/payments"><OwnerIcon name="price" /><span><strong>{t('Advance payments')}</strong><small>{t('Check payments and payment numbers')}</small></span></Link>
+        <button type="button" disabled={exporting} onClick={downloadBookings}><OwnerIcon name="calendar" /><span><strong>{exporting ? t('Preparing…') : t('Bookings report')}</strong><small>{t('Excel · last 7 days')}</small></span></button>
+      </div></section>
+      <section className="owner-action-group" aria-labelledby="owner-listing-heading"><h2 id="owner-listing-heading">{t('Your listing')}</h2><div className="owner-quick-actions">
+        <Link to="/profile"><OwnerIcon name="settings" /><span><strong>{t('Contact details')}</strong><small>{t('Name, phone and address')}</small></span></Link>
+        <ComplexDetailsPopup><OwnerIcon name="field" /><span><strong>{t('About & facilities')}</strong><small>{t('Description and what you offer')}</small></span></ComplexDetailsPopup>
+        <Link to="/dashboard/turf/featured"><OwnerIcon name="field" /><span><strong>{t('Get featured')}</strong><small>{t('Promote on the homepage')}</small></span></Link>
+      </div></section>
+      {turf.profile_url && turf.is_approved && <ShareProfile url={turf.profile_url} name={turf.name} />}
+    </>}
     {error && <Alert message={error} />}{message && <Alert type="success" message={message} />}
     {!turf ? <Card><p className="mb-4 text-zinc-400">{t("One owner account can register one complex. Your first field is created automatically. An archived complex cannot be replaced on the same account.")}</p>
       <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await act('post', '/turfs', withPhotos(complexForm, complexPhotos))) setComplexPhotos([]) }}>
@@ -115,7 +133,7 @@ export default function TurfDashboard() {
       </OwnerSection>
       <OwnerSection title="Cancellations & reviews" hint="Reply to cancellation requests and manage reviews" icon="calendar"><WorkflowPanel onChange={load} /></OwnerSection>
       <OwnerSection title="Booking notifications" hint="Choose whether to receive booking emails" icon="settings"><label className="flex items-center gap-3"><input type="checkbox" checked={turf.booking_request_emails !== false} disabled={busy} onChange={(e) => act('put', '/my-turf', { booking_request_emails: e.target.checked })} />{t("Email me when a booking request is sent")}</label><p className="mt-3 text-sm text-zinc-400">{t("The platform emails your account and complex contact address when they differ.")}</p></OwnerSection>
-      <Link to="/profile" className="inline-block text-sm text-emerald-400">{t("Manage your profile & complex details →")}</Link>
     </>}
+    <p className="owner-help">{t('Need help?')} <Link to="/reports">{t('Report an issue to admin')}</Link></p>
   </div>
 }

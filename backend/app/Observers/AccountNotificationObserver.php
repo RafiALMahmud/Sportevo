@@ -39,6 +39,8 @@ class AccountNotificationObserver
             $title = 'New customer review'; $recipients[] = $m->turf?->turf_manager_id; $staff = true;
         } elseif ($m instanceof Turf) {
             if (!$created && !$m->wasChanged('is_approved')) return;
+            // Admin-added listings are approved on creation; nobody needs an approval alert.
+            if ($m->turf_manager_id === null) return;
             $title = $created ? 'Complex awaiting approval' : ($m->is_approved ? 'Complex approved' : 'Complex approval removed');
             $recipients[] = $m->turf_manager_id; $staff = true;
         } elseif ($m instanceof FeaturedRequest) {
@@ -61,7 +63,7 @@ class AccountNotificationObserver
             }
             if ($m instanceof IssueReport) $url = '/reports';
             if ($m instanceof FeaturedRequest && $role === 'turf') $url = '/dashboard/turf/featured';
-            if ($booking && $role === 'turf') $url = '/dashboard/turf/schedule?field_id='.$booking->field_id.'&date='.$booking->start_time->format('Y-m-d');
+            if ($booking && $role === 'turf') $url = '/dashboard/turf/schedule?field_id='.$booking->field_id.'&date='.$booking->start_time->format('Y-m-d').'&booking='.$booking->id;
             $titles = $m instanceof Booking ? $this->bookingTitles($m, $created, $role) : [$title];
             foreach ($titles as $eventTitle) {
                 $message = match ($eventTitle) {
